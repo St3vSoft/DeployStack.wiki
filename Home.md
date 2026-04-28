@@ -13,3 +13,17 @@ It represents an evolution of the previous utility, which was entirely written i
 * **Extensible and Transparent**: Written in Python with modular scripts, making it easier to extend or adapt to specific use cases.
 * **Safe Testing Environment**: Perfect for local experimentation, testing automation scripts, or CI/CD pipelines without risking a production system.
 
+### System Requirements
+
+**Minimum Requirements (Single Node Test/Dev Environment):**
+* CPU: 4 cores
+* RAM: 8 GB
+* Disk: 20 GB free space
+* OS: Debian-based system (Debian 11+, Ubuntu 20.04+)
+* Python: 3.10+
+
+**Recommended Requirements (Smooth Operation):**
+* CPU: 8 cores or more
+* RAM: 16 GB or more
+* Disk: 100 GB free space or more
+* Network: Bridge or NAT network access
