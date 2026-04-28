@@ -1,32 +1,48 @@
-Debian OpenStack Installer V2 offers a simple and intuitive CLI with three main commands:
+# Debian OpenStack Installer V2 — CLI Reference
 
-### 1. `deploy`
+Welcome to the **Debian OpenStack Installer V2** wiki. This page documents all available CLI commands, their arguments, and usage examples.
+
+---
+
+## Table of Contents
+
+- [deploy](#deploy)
+- [generate-config](#generate-config)
+- [launch](#launch)
+
+---
+
+## `deploy`
 
 Starts the full OpenStack deployment on the current node.
 
-**Sintax**:
+**Syntax:**
 
 ```bash
 openstack_installer deploy [options]
 ```
 
-**Main Arguments**:
+### Arguments
 
-* `--allinone` : Generate an automatic configuration on the system and automatically starts the deployment.
-* `--config-file <path>` : Start deployment from an existing configuration file
-* `--install-cinder {yes,no}` : Installs the Cinder (Block Storage) service if set to `yes`.
-* `--install-horizon {yes,no}` : Install Horizon (Dashboard) if set to `yes`.
-* `--lvm-image-size-in-gb <size>` : LVM image size for Cinder.
-* `--neutron-driver {ovs,ovn}` : Network driver to use for Neutron.
-* `--generate-only` : Generate the configuration automatically without starting the deployment.
+| Argument | Description |
+|---|---|
+| `--allinone` | Generate an automatic configuration on the system and automatically start the deployment. |
+| `--config-file <path>` | Start deployment from an existing configuration file. |
+| `--install-cinder {yes,no}` | Install the Cinder (Block Storage) service if set to `yes`. |
+| `--install-horizon {yes,no}` | Install Horizon (Dashboard) if set to `yes`. |
+| `--lvm-image-size-in-gb <size>` | LVM image size for Cinder. |
+| `--neutron-driver {ovs,ovn}` | Network driver to use for Neutron. |
+| `--generate-only` | Generate the configuration automatically without starting the deployment. |
 
-**Example**:
+### Examples
+
+Generate a pre-compiled configuration file without deploying:
 
 ```bash
 openstack_installer deploy --allinone --generate-only
 ```
 
-This command generates a precompiled configuration file without deploying. You can then start the deployment using:
+Then start the deployment using the generated file:
 
 ```bash
 openstack_installer deploy --config-file openstack-config-xxxx.yaml
@@ -34,51 +50,53 @@ openstack_installer deploy --config-file openstack-config-xxxx.yaml
 
 ---
 
-### 2. `generate-config`
+## `generate-config`
 
-Generates an empty template configuration file
+Generates an empty template configuration file that must be filled in manually before deployment.
 
-**Syntax**:
+**Syntax:**
 
 ```bash
 openstack_installer generate-config FILE_PATH
 ```
 
-
-**Example**:
+### Example
 
 ```bash
 openstack_installer generate-config ~/openstack-config.yaml
 ```
 
-> ⚠️ **Note:** `deploy --allinone --generate-only` creates a precompiled configuration file for the current system, while `generate-config` creates an empty file that you must compile manually.
+> **Note:** `deploy --allinone --generate-only` creates a **pre-compiled** configuration file for the current system, while `generate-config` creates an **empty** file that you must compile manually.
 
 ---
 
-### 3. `launch`
+## `launch`
 
-Allows you to quickly launch an OpenStack instance using the default image, flavor, and network.
+Quickly launches an OpenStack instance using the default image, flavor, and network.
 
-**Syntax**:
+**Syntax:**
 
 ```bash
 openstack_installer launch [options]
 ```
 
-**Main Arguments**:
+### Arguments
 
-* `--name <name>` : Name of the instance.
-* `--image <image>` : Image to use (default: `cirros`).
-* `--flavor <flavor>` : Flavor to use (default: `m1.tiny`).
-* `--network <network>` : Internal network to use (default: `internal`).
-* `--keypair <keypair>` : SSH key to log into the instance.  
-  Leave empty to let the utility generate a new keypair automatically.
-* `--password <password>` : Password for the administrator user (for compatible Linux/Windows images only).
-* `--network <network>` : Public network to use for floating IP (default: `public`).
+| Argument | Default | Description |
+|---|---|---|
+| `--name <name>` | — | Name of the instance. |
+| `--image <image>` | `cirros` | Image to use. |
+| `--flavor <flavor>` | `m1.tiny` | Flavor to use. |
+| `--keypair <keypair>` | *(auto-generated)* | SSH key to log into the instance. Leave empty to let the utility generate a new keypair automatically. |
+| `--password <password>` | — | Password for the administrator user (for compatible Linux/Windows images only). |
+| `--network <network>` | `internal` | The main network that will be connected to the instance |
 
-**Example**:
+### Example
 
 ```bash
 openstack_installer launch --name test-instance --password MySecret123
 ```
 
+---
+
+*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/OpenStack-Installer).*
