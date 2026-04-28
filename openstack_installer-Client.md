@@ -1,4 +1,4 @@
-# Debian OpenStack Installer V2 — CLI Reference
+# Debian OpenStack Deployer — CLI Reference
 
 Welcome to the **Debian OpenStack Installer V2** wiki. This page documents all available CLI commands, their arguments, and usage examples.
 
