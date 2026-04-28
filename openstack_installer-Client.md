@@ -84,7 +84,7 @@ openstack_installer launch [options]
 
 | Argument | Default | Description |
 |---|---|---|
-| `--name <name>` | — | Name of the instance. |
+| `--name <name>` | *(auto-generated)* | Name of the instance. |
 | `--image <image>` | `cirros` | Image to use. |
 | `--flavor <flavor>` | `m1.tiny` | Flavor to use. |
 | `--keypair <keypair>` | *(auto-generated)* | SSH key to log into the instance. Leave empty to let the utility generate a new keypair automatically. |
