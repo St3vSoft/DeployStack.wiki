@@ -1,8 +1,8 @@
-# Debian OpenStack Installer V2
+# OpenStack Deployer
  
-Welcome to the **OpenStack-Installer** wiki!
+Welcome to the **OpenStack-Deployer** wiki!
  
-**Debian OpenStack Installer V2** is a new utility designed to simplify the deployment of OpenStack on a single node. It's an all-in-one solution, inspired by Microstack but more versatile and improved, designed for developers, testers, or anyone who wants to experiment with OpenStack without the hassle of multi-node deployment.
+**Debian OpenStack Deployer** is a new utility designed to simplify the deployment of OpenStack on a single node. It's an all-in-one solution, inspired by Microstack but more versatile and improved, designed for developers, testers, or anyone who wants to experiment with OpenStack without the hassle of multi-node deployment.
  
 It represents an evolution of the previous utility, which was entirely written in shell script and positioned as a lightweight alternative to Devstack. While the old version exposed most service configurations in a "dirty" but transparent way, Debian OpenStack Installer V2 focuses on **automation, clarity, and flexibility**, making it easier to deploy and manage OpenStack components without diving into low-level configuration files.
  
