@@ -1,5 +1,3 @@
-# Deployment Guide
-
 This guide walks you through deploying OpenStack using **Debian OpenStack Deployer**. There are three available paths depending on how much control you want over the configuration.
 
 ---
