@@ -128,7 +128,7 @@ openstack_installer launch --name my-vm --image ubuntu --flavor m1.medium --keyp
 
 ## Accessing Launched Instances from Dashboard
 
-You can point any browser to the address: `http://<HOST_IP>/dashboard`
+You can point any browser to: `http://<HOST_IP>/dashboard` and reach the Login page
 
 ![alt text](image-1.png)
 
