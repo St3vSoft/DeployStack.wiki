@@ -10,7 +10,7 @@ The `launch` command allows you to quickly spin up an OpenStack instance with a 
 openstack_installer launch --name <instance-name>
 ```
 
-To see the syntax of the launch command, review [Debian OpenStack Deployer — CLI Reference - launch](openstack_installer-Client.md#launch)
+To see the syntax of the launch command, review [Debian OpenStack Deployer — CLI Reference - launch](openstack_installer-Client#launch)
 
 > ℹ️ Remember to always authenticate your shell with `source admin-openrc.sh` or `source demo-openrc.sh` before using the launch command as it relies on the system shell.
 
