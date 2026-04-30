@@ -1,6 +1,6 @@
-# OpenStack Deployer
+# Debian OpenStack Deployer
  
-Welcome to the **OpenStack-Deployer** wiki!
+Welcome to the **Debian OpenStack Deployer** wiki!
  
 **Debian OpenStack Deployer** is a new utility designed to simplify the deployment of OpenStack on a single node. It's an all-in-one solution, inspired by Microstack but more versatile and improved, designed for developers, testers, or anyone who wants to experiment with OpenStack without the hassle of multi-node deployment.
  
