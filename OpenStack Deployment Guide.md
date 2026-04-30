@@ -25,14 +25,13 @@ Now that ifupdown has been successfully installed, enable it at system startup:
 sudo systemctl enable networking
 ```
 
-At this point ifupdown is ready to configure the main network
-
+At this point ifupdown is ready to configure the main network.
 
 > **Why?** I discovered that Netplan was a bit restrictive for proper networking on Neutron, so all deployment now relies on ifupdown when configuring OVS bridges directly via ifupdown. Netplan may conflict with the network configuration performed during deployment.
 
 ### 2. Configuring the main interface with `ifupdown`
 
-At this point you can create a new file in `/etc/network/interfaces.d/network` to configure the main interface with this basic configuration:
+Create a new file in `/etc/network/interfaces.d/network` to configure the main interface with this basic configuration:
 
 ```bash
 auto lo
@@ -46,17 +45,17 @@ iface <interface-name> inet static
     dns-nameservers <dns-servers> # Example: 8.8.8.8, 1.1.1.1
 ```
 
-> ⚠️ Please note that this configuration file assumes an Ethernet interface, in case of other types of interfaces and configurations, adapt the configuration for your environment.
+> ⚠️ Please note that this configuration file assumes an Ethernet interface. In case of other types of interfaces and configurations, adapt the configuration for your environment.
 
 ### 3. Restarting `ifupdown`
 
-Now for the changes to take effect, restart the `networking` service.
+For the changes to take effect, restart the `networking` service:
 
 ```bash
 sudo systemctl restart networking
 ```
 
-The system is now ready for deployment for OpenStack
+The system is now ready for deployment.
 
 ---
 
@@ -70,11 +69,9 @@ The simplest option. The tool auto-detects your network interface, generates a c
 openstack_installer deploy --allinone
 ```
 
-> ⚠️ **Note:** Automatic configuration file generation is not 100% accurate. If your system has multiple network interfaces, it is recommended to use `--generate-only` first to review the generated configuration before deploying — in particular, verify that `neutron.ovs.PUBLIC_BRIDGE_INTERFACE` (or `neutron.ovn.OVN_PUBLIC_BRIDGE_INTERFACE`) points to the correct interface. Assigning the wrong interface to the external bridge will result in instances having no internet access.
-
 That's it. Wait a few minutes and you will have a fully functional OpenStack installation.
 
-> 
+> ⚠️ **Note:** Automatic configuration file generation is not 100% accurate. If your system has multiple network interfaces, it is recommended to use `--generate-only` first to review the generated configuration before deploying — in particular, verify that `neutron.ovs.PUBLIC_BRIDGE_INTERFACE` (or `neutron.ovn.OVN_PUBLIC_BRIDGE_INTERFACE`) points to the correct interface. Assigning the wrong interface to the external bridge will result in instances having no internet access.
 
 ---
 
@@ -117,11 +114,11 @@ openstack_installer deploy --config-file ~/openstack-config.yaml
 ```
 
 ---
- 
+
 ## Deployment Completion
- 
+
 When the deployment finishes successfully, the tool will print a summary like this:
- 
+
 ```diff
 + *** OpenStack Deployment Completed Successfully! ***
 
@@ -133,31 +130,30 @@ Tip: Use the ADMIN credentials you configured in your config file to log in.
 Note: Make sure your firewall allows HTTP/HTTPS access to this host.
 Credentials Scripts: You can find them in /root/admin-openrc.sh and /root/demo-openrc.sh
 ```
- 
+
 ### Accessing OpenStack
- 
+
 - **Horizon Dashboard**: open `http://<HOST_IP>/dashboard` in your browser and log in with the `admin` credentials you set in the configuration file.
 
-![alt text](image.png)
-
 - **Keystone API**: available at `http://<HOST_IP>:5000/` for CLI or SDK access.
+
 ### Credentials Scripts
- 
+
 Two OpenRC scripts are automatically generated and placed in `/root/`:
- 
+
 | File | User |
 |---|---|
 | `/root/admin-openrc.sh` | `admin` user — full access |
 | `/root/demo-openrc.sh` | `demo` user — limited access |
- 
+
 Source one of them to authenticate your OpenStack CLI session:
- 
+
 ```bash
 source /root/admin-openrc.sh
 ```
 
 Now you can try to generate an authentication token:
- 
+
 ```bash
 openstack token issue
 +------------+----------------------------------+
@@ -170,10 +166,7 @@ openstack token issue
 +------------+----------------------------------+
 ```
 
-
- 
 > **Note:** Make sure your firewall allows HTTP access to the host on port `80` (Horizon) and port `5000` (Keystone).
- 
 
 ---
 
