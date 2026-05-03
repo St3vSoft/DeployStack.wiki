@@ -3,19 +3,19 @@
 The configuration file is a YAML file that controls every aspect of the OpenStack deployment. It can be generated automatically with:
 
 ```bash
-openstack_installer deploy --allinone --generate-only
+deploystack deploy --allinone --generate-only
 ```
 
 Or as an empty template to fill in manually with:
 
 ```bash
-openstack_installer generate-config ~/openstack-config.yaml
+deploystack generate-config ~/openstack-config.yaml
 ```
 
 Once ready, start the deployment with:
 
 ```bash
-openstack_installer deploy --config-file <path>
+deploystack deploy --config-file <path>
 ```
 
 ---
@@ -236,4 +236,4 @@ General OpenStack deployment settings.
 
 ---
 
-*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/OpenStack-Installer).*
+*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/DeployStack).*

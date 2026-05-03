@@ -1,6 +1,6 @@
-# Debian OpenStack Deployer — CLI Reference
+# DeployStack — CLI Reference
 
-Welcome to the **Debian OpenStack Installer V2** wiki. This page documents all available CLI commands, their arguments, and usage examples.
+Welcome to the **DeployStack** wiki. This page documents all available CLI commands, their arguments, and usage examples.
 
 ---
 
@@ -19,7 +19,7 @@ Starts the full OpenStack deployment on the current node.
 **Syntax:**
 
 ```bash
-openstack_installer deploy [options]
+deploystack deploy [options]
 ```
 
 ### Arguments
@@ -39,13 +39,13 @@ openstack_installer deploy [options]
 Generate a pre-compiled configuration file without deploying:
 
 ```bash
-openstack_installer deploy --allinone --generate-only
+deploystack deploy --allinone --generate-only
 ```
 
 Then start the deployment using the generated file:
 
 ```bash
-openstack_installer deploy --config-file openstack-config-xxxx.yaml
+deploystack deploy --config-file openstack-config-xxxx.yaml
 ```
 
 ---
@@ -57,13 +57,13 @@ Generates an empty template configuration file that must be filled in manually b
 **Syntax:**
 
 ```bash
-openstack_installer generate-config FILE_PATH
+deploystack generate-config FILE_PATH
 ```
 
 ### Example
 
 ```bash
-openstack_installer generate-config ~/openstack-config.yaml
+deploystack generate-config ~/openstack-config.yaml
 ```
 
 > **Note:** `deploy --allinone --generate-only` creates a **pre-compiled** configuration file for the current system, while `generate-config` creates an **empty** file that you must compile manually.
@@ -77,7 +77,7 @@ Quickly launches an OpenStack instance using the default image, flavor, and netw
 **Syntax:**
 
 ```bash
-openstack_installer launch [options]
+deploystack launch [options]
 ```
 
 ### Arguments
@@ -94,9 +94,9 @@ openstack_installer launch [options]
 ### Example
 
 ```bash
-openstack_installer launch --name test-instance --password MySecret123
+deploystack launch --name test-instance --password MySecret123
 ```
 
 ---
 
-*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/OpenStack-Installer).*
+*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/DeployStack).*

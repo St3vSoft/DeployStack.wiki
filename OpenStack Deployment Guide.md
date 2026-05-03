@@ -1,4 +1,4 @@
-This guide walks you through deploying OpenStack using **Debian OpenStack Deployer**. There are three available paths depending on how much control you want over the configuration.
+This guide walks you through deploying OpenStack using **DeployStack**. There are three available paths depending on how much control you want over the configuration.
 
 ---
 
@@ -64,7 +64,7 @@ The system is now ready for deployment.
 The simplest option. The tool auto-detects your network interface, generates a configuration file, and immediately starts the deployment — all in one command.
 
 ```bash
-openstack_installer deploy --allinone
+deploystack deploy --allinone
 ```
 
 That's it. Wait a few minutes and you will have a fully functional OpenStack installation.
@@ -80,7 +80,7 @@ If you want to inspect or adjust the auto-generated configuration before deployi
 **Step 1** — Generate the configuration:
 
 ```bash
-openstack_installer deploy --allinone --generate-only
+deploystack deploy --allinone --generate-only
 ```
 
 This creates a pre-compiled file named `openstack-config-xxxx.yaml` in the current directory, with all network settings already filled in based on your system.
@@ -88,7 +88,7 @@ This creates a pre-compiled file named `openstack-config-xxxx.yaml` in the curre
 **Step 2** — Review and edit the file if needed, then start the deployment:
 
 ```bash
-openstack_installer deploy --config-file openstack-config-xxxx.yaml
+deploystack deploy --config-file openstack-config-xxxx.yaml
 ```
 
 ---
@@ -100,7 +100,7 @@ For users who want full control over every configuration parameter.
 **Step 1** — Generate an empty configuration template:
 
 ```bash
-openstack_installer generate-config ~/openstack-config.yaml
+deploystack generate-config ~/openstack-config.yaml
 ```
 
 **Step 2** — Fill in the configuration file manually. Refer to the [Configuration File Reference](Configuration-File) for a full description of every parameter.
@@ -108,7 +108,7 @@ openstack_installer generate-config ~/openstack-config.yaml
 **Step 3** — Start the deployment:
 
 ```bash
-openstack_installer deploy --config-file ~/openstack-config.yaml
+deploystack deploy --config-file ~/openstack-config.yaml
 ```
 
 ---
@@ -178,4 +178,4 @@ openstack token issue
 
 ---
 
-*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/OpenStack-Installer).*
+*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/DeployStack).*
