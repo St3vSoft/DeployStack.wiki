@@ -10,7 +10,7 @@ The `launch` command allows you to quickly spin up an OpenStack instance with a 
 deploystack launch --name <instance-name>
 ```
 
-To see the syntax of the launch command, review [DeployStack — CLI Reference - launch](openstack_installer-Client#launch)
+To see the syntax of the launch command, review [DeployStack — CLI Reference - launch](deploystack-Client#launch)
 
 > ℹ️ Remember to always authenticate your shell with `source admin-openrc.sh` or `source demo-openrc.sh` before using the launch command as it relies on the system shell.
 
@@ -97,7 +97,7 @@ You can log in with credentials:
 ### Launch a CirrOS instance (quickest test)
 
 ```bash
-openstack_installer launch --name test-instance
+deploystack launch --name test-instance
 ```
 
 Launches a CirrOS instance with auto-generated keypair and floating IP. Connect via SSH:
@@ -109,13 +109,13 @@ ssh -i ~/.ssh/id_test-instance cirros@<floating-ip>
 ### Launch a Linux instance with password
 
 ```bash
-openstack_installer launch --name my-linux-vm --image ubuntu --password MySecret123
+deploystack launch --name my-linux-vm --image ubuntu --password MySecret123
 ```
 
 ### Launch a Windows instance with password
 
 ```bash
-openstack_installer launch --name my-win-vm --image windows-server-2022 --password MySecret123
+deploystack launch --name my-win-vm --image windows-server-2022 --password MySecret123
 ```
 
 > ⚠️ After launching a Windows instance, make sure a security group rule allows inbound TCP port **3389** (RDP) from your IP.
@@ -123,7 +123,7 @@ openstack_installer launch --name my-win-vm --image windows-server-2022 --passwo
 ### Launch with a specific flavor and existing keypair
 
 ```bash
-openstack_installer launch --name my-vm --image ubuntu --flavor m1.medium --keypair my-existing-keypair
+deploystack launch --name my-vm --image ubuntu --flavor m1.medium --keypair my-existing-keypair
 ```
 
 ## Accessing Launched Instances from Dashboard
@@ -140,6 +140,4 @@ From the "Instances" tab you will be able to see the newly created **test-instan
 
 ---
 
-
-
-*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/OpenStack-Installer).*
+*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/DeployStack).*

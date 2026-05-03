@@ -24,15 +24,15 @@ deploystack deploy [options]
 
 ### Arguments
 
-| Argument | Description |
-|---|---|
-| `--allinone` | Generate an automatic configuration on the system and automatically start the deployment. |
-| `--config-file <path>` | Start deployment from an existing configuration file. |
-| `--install-cinder {yes,no}` | Install the Cinder (Block Storage) service if set to `yes`. |
-| `--install-horizon {yes,no}` | Install Horizon (Dashboard) if set to `yes`. |
-| `--lvm-image-size-in-gb <size>` | LVM image size for Cinder. |
-| `--neutron-driver {ovs,ovn}` | Network driver to use for Neutron. |
-| `--generate-only` | Generate the configuration automatically without starting the deployment. |
+| **Argument**                                                                                                 | **Default** | **Description**                                                                           |
+|--------------------------------------------------------------------------------------------------------------|-------------|-------------------------------------------------------------------------------------------|
+| `--allinone` \| Generate an automatic configuration on the system and automatically start the deployment. \| | —           | Generate an automatic configuration on the system and automatically start the deployment. |
+| `--config-file ` \| Start deployment from an existing configuration file. \|                                 | —           | Start deployment from an existing configuration file.                                     |
+| `--install-cinder {yes,no}` \| Install the Cinder (Block Storage) service if set to `yes`.                   | `yes`       | Install the Cinder (Block Storage) service if set to `yes`.                               |
+| `--install-horizon {yes,no}` \| Install Horizon (Dashboard) if set to `yes`. \|                              | `yes`       | Install Horizon (Dashboard) if set to `yes`.                                              |
+| `--lvm-image-size-in-gb ` \| LVM image size for Cinder. \|                                                   | `5`         | LVM image size for Cinder.                                                                |
+| `--neutron-driver {ovs,ovn}` \| Network driver to use for Neutron. \|                                        | `ovs`       | Network driver to use for Neutron.                                                        |
+| `--generate-only` \| Generate the configuration automatically without starting the deployment. \|            | —           | Generate the configuration automatically without starting the deployment.                 |
 
 ### Examples
 
