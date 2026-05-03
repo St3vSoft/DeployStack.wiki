@@ -31,7 +31,7 @@ If you provide an existing keypair via `--keypair`, no key is generated and SSH 
 
 ## Password Configuration
 
-The `--password` argument sets the administrator password on the instance via **cloud-init**. This is supported only on compatible images that expose OS metadata (`os_type`, `os_distro`) in Glance.
+The `--password` argument sets the administrator password on the instance via **cloud-init**. This is supported only on compatible images that expose OS metadata (`os_type`, `os_distro`, `os_admin_user`) in Glance.
 
 | Image type | Password support | Notes |
 |---|---|---|
