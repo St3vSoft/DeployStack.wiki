@@ -166,6 +166,16 @@ openstack token issue
 
 > **Note:** Make sure your firewall allows HTTP access to the host on port `80` (Horizon) and port `5000` (Keystone).
 
+### Network Configuration Backup
+ 
+After a successful deployment, DeployStack automatically moves all existing ifupdown network configuration files to `/root/net-backup/`. This is done to avoid conflicts between the original interface configurations and the OVS bridges created by Neutron during deployment.
+ 
+If you ever need to restore the original network configuration, you can find all backed-up files there:
+ 
+```bash
+ls /root/net-backup/
+```
+
 ---
 
 ## Summary
