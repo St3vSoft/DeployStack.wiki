@@ -162,6 +162,10 @@ provider_networks:
   #   type: "flat"
 ```
 
+> ⚠️ **Note:** DeployStack currently supports only two network bridges: `br-ex` for `public` and `br-int` for `internal`.  
+> Any additional networks defined in `provider_networks` **will be ignored**, as the tool does not currently support creating more than two bridges.  
+> This setup is sufficient for a standard single-node OpenStack installation.  
+> 🔜 **Future versions** will aim to support multiple provider networks and bridges.
 ---
 
 ## `cinder`
