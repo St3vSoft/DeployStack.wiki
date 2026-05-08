@@ -1,4 +1,6 @@
 # DeployStack
+
+![alt text](deploystack_banner.png)
  
 Welcome to the **DeployStack** wiki!
  
