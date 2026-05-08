@@ -38,7 +38,7 @@ Upload Ubuntu 22.04 for x86_64:
 deploystack image upload --os ubuntu --version jammy --arch x86_64
 ```
 
-> Note: For Ubuntu distros, you should not write the version name like `22.04` but the Release codename like (`jammy`, `focal`, etc...)
+> Note: For Ubuntu distros, you should not write the version name like `22.04` but the Release codename like (`jammy`, `focal`, `noble`, etc...)
 
 Upload Debian 12 for aarch64:
 
