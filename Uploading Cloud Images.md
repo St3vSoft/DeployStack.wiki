@@ -57,15 +57,15 @@ Once the `image upload` command finishes, you should see output similar to this:
 ```bash
 Getting the download URL for the image...
 
-Downloading ubuntu-jammy-amd64.img: 100% 
+Downloading <filename>: 100% 
 
-Uploading image 'ubuntu-jammy-amd64' ...
+Uploading image '<imagename>' ...
 
-Waiting for image 'ubuntu-jammy-amd64' to become active: active
+Waiting for image '<imagename>' to become active: active
 
 Image successfully uploaded
 You can now launch instances with the new image using:
-  deploystack launch --image ubuntu-jammy-amd64
+  deploystack launch --image <imagename>
 ```
 
 At this point:
