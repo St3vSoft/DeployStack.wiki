@@ -10,9 +10,9 @@ The `launch` command allows you to quickly spin up an OpenStack instance with a 
 deploystack launch --name <instance-name>
 ```
 
-To see the syntax of the launch command, review [DeployStack — CLI Reference - launch](deploystack-Client#launch)
+To see the syntax of the `launch` command, review [DeployStack — CLI Reference - launch](deploystack-Client#launch)
 
-> ℹ️ Remember to always authenticate your shell with `source admin-openrc.sh` or `source demo-openrc.sh` before using the launch command as it relies on the system shell.
+> ℹ️ Remember to always authenticate your shell with `source admin-openrc.sh` or `source demo-openrc.sh` before using the `launch` command as it relies on the system shell.
 
 ---
 

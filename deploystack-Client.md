@@ -9,6 +9,8 @@ Welcome to the **DeployStack** wiki. This page documents all available CLI comma
 - [deploy](#deploy)
 - [generate-config](#generate-config)
 - [launch](#launch)
+- [image upload](#image-upload)
+- [image remove](#image-remove)
 
 ---
 
@@ -96,6 +98,78 @@ deploystack launch [options]
 ```bash
 deploystack launch --name test-instance --password MySecret123
 ```
+
+---
+
+## `image upload`
+
+Upload a new Linux cloud image from the web to OpenStack distribution.
+
+**Syntax:**
+
+```bash
+deploystack image upload [options]
+```
+
+### Arguments
+
+| Argument                               | Default            | Description                                                  |
+| -------------------------------------- | ------------------ | ------------------------------------------------------------ |
+| `--os <os>`                            | —                  | Operating system of the image (ubuntu, centos, debian, etc.) |
+| `--image-name <name>`                  | *(auto-generated)* | Name to assign to the uploaded image.                        |
+| `--version <version>`                  | —                  | OS version of the image.                                     |
+| `--visibility {public,private,shared}` | `public`          | Visibility of the image in Glance.                           |
+| `--output-dir <path>`                  | `/tmp`             | Directory where the image will be temporarily downloaded.    |
+| `--keep`                               | `no`               | Keep the downloaded image file after upload.                 |
+| `--arch <arch>`                        | `amd64`           | Architecture of the image.                                   |
+| `--timeout <seconds>`                  | `300`              | Maximum time to wait for the image to become active.         |
+
+### Example
+
+Upload an Ubuntu Bionic image with default settings:
+
+```bash
+deploystack image upload --os ubuntu --version noble
+```
+
+Upload with a custom name and shared visibility:
+
+```bash
+deploystack image upload --os ubuntu --version noble --image-name "Ubuntu Noble" --visibility shared
+```
+
+> **Note:** If `--image-name` is not provided, DeployStack generates a name based on OS, version, and architecture. Spaces in names are automatically replaced with underscores.
+
+---
+
+## `image remove`
+
+Removes an image from the current OpenStack deployment.
+
+**Syntax:**
+
+```bash
+deploystack image remove <image_name>
+```
+
+### Arguments
+
+| Argument       | Default | Description                              |
+| -------------- | ------- | ---------------------------------------- |
+| `--image-name <image_name>` | —       | Name of the image to remove from Glance. |
+| `--image-id <image_id>`   | —       | ID of the image to remove from Glance.   |
+
+> **Note:** You must specify **either** `--image-name` **or** `--image-id`.
+
+### Example
+
+Remove an image named `ubuntu-jammy-amd64`:
+
+```bash
+deploystack image remove ubuntu-jammy-amd64
+```
+
+> **Warning:** This operation permanently deletes the image from OpenStack. Ensure no running instances rely on this image.
 
 ---
 
