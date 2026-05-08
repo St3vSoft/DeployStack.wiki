@@ -10,6 +10,8 @@ The `image upload` command lets you automatically upload pre-built Linux cloud i
 deploystack image upload --os <os-distro-name> --version <os-distro-version> [--arch <architecture>]
 ```
 
+To see the syntax of the `image upload` command, review [DeployStack — CLI Reference - image upload](deploystack-Client#image-upload)
+
 > ℹ️ Remember to always authenticate your shell with `source admin-openrc.sh` or `source demo-openrc.sh` before using the `image upload` command as it relies on the system shell.
 
 ---
