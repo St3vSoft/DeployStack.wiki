@@ -43,3 +43,41 @@ deploystack image upload --os debian --version 12 --arch aarch64
 ```
 
 > ⚠️ Note: openSUSE is currently not supported and will be added in future releases.
+
+---
+
+## Uploading Completion
+
+Once the `image upload` command finishes, you should see output similar to this:
+
+```bash
+Getting the download URL for the image...
+
+Downloading ubuntu-jammy-amd64.img: 100% 
+
+Uploading image 'ubuntu-jammy-amd64' ...
+
+Waiting for image 'ubuntu-jammy-amd64' to become active: active
+
+Image successfully uploaded
+You can now launch instances with the new image using:
+  deploystack launch --image ubuntu-jammy-amd64
+```
+
+At this point:
+
+* The image is already available in OpenStack Glance.
+* You can launch instances with the uploaded image using the [launch](Instance-Launching-Guide) command.
+
+> 💡 Tip: Verify the uploaded image in Glance by running:
+>
+> ```bash
+> openstack image list
+> ```
+>
+> The new image should appear with status `active`.
+
+> ⚠️ Note: If you specify the `--keep` or `--output-dir` arguments, the image file will be downloaded to the given directory and preserved after the upload, instead of being deleted from the temporary location.
+
+
+*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/DeployStack).*
