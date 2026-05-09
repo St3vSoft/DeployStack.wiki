@@ -32,7 +32,7 @@ The `image upload` command currently supports the following Linux distributions 
 
 ## Examples
 
-Upload Ubuntu 22.04 for x86_64:
+Upload Ubuntu 22.04 for amd64:
 
 ```bash
 deploystack image upload --os ubuntu --version jammy --arch amd64
@@ -40,7 +40,7 @@ deploystack image upload --os ubuntu --version jammy --arch amd64
 
 > Note: For Ubuntu distros, you should not write the version name like `22.04` but the Release codename like (`jammy`, `focal`, `noble`, etc...)
 
-Upload Debian 12 for aarch64:
+Upload Debian 12 for amd64:
 
 ```bash
 deploystack image upload --os debian --version 12 --arch amd64
