@@ -139,7 +139,7 @@ Upload with a custom name and shared visibility:
 deploystack image upload --os ubuntu --version noble --image-name "Ubuntu Noble" --visibility shared
 ```
 
-> **Note:** If `--image-name` is not provided, DeployStack generates a name based on OS, version, and architecture. Spaces in names are automatically replaced with underscores.
+> **Note:** If `--image-name` is not provided, DeployStack generates a name based on OS, version, and architecture.
 
 ---
 
