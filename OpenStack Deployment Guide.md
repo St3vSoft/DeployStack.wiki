@@ -157,7 +157,7 @@ openstack token issue
 +------------+----------------------------------+
 | Field      | Value                            |
 +------------+----------------------------------+
-| expires    | 2026-04-30T15:00:00Z             |
+| expires    | YYYY-MM-DDTHH:MM:SSZ             |
 | id         | gAAAAABk...                      |
 | project_id | 1234567890abcdef                 |
 | user_id    | abcdef1234567890                 |
