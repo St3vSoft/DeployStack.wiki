@@ -29,11 +29,12 @@ deploystack deploy [options]
 | Argument | Default | Description |
 |----------|---------|-------------|
 | `--allinone` | — | Generate an automatic configuration on the system and automatically start the deployment. |
-| `--config-file` | — | Start deployment from an existing configuration file. |
+| `--config-file <config-file-path>` | — | Start deployment from an existing configuration file. |
 | `--install-cinder {yes,no}` | `yes` | Install the Cinder (Block Storage) service if set to `yes`. |
 | `--install-horizon {yes,no}` | `yes` | Install Horizon (Dashboard) if set to `yes`. |
-| `--lvm-image-size-in-gb` | `5` | LVM image size for Cinder. |
+| `--lvm-image-size-in-gb <size-in-gigabytes>` | `5` | LVM image size for Cinder. |
 | `--neutron-driver {ovs,ovn}` | `ovs` | Network driver to use for Neutron. |
+| `--os-release <openstack-release>` | `caracal` | The OpenStack release to install for deployment. |
 | `--generate-only` | — | Generate the configuration automatically without starting the deployment. |
 
 ### Examples

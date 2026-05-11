@@ -65,7 +65,7 @@ Waiting for image '<imagename>' to become active: active
 
 Image successfully uploaded
 You can now launch instances with the new image using:
-  deploystack launch --image <imagename>
+  deploystack launch --image "<imagename>"
 ```
 
 At this point:
