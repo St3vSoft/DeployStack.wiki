@@ -17,7 +17,7 @@ sudo apt remove --purge netplan.io -y
 sudo apt install ifupdown -y
 ```
 
-Now that ifupdown has been successfully installed, enable it at system startup:
+Now that `ifupdown` has been successfully installed, enable it at system startup:
 
 ```bash
 sudo systemctl enable networking
@@ -25,11 +25,11 @@ sudo systemctl enable networking
 
 At this point ifupdown is ready to configure the main network.
 
-> **Why?** I discovered that Netplan was a bit restrictive for proper networking on Neutron, so all deployment now relies on ifupdown when configuring OVS bridges directly via ifupdown. Netplan may conflict with the network configuration performed during deployment.
+> **Why?** Netplan is not suitable for the networking model used by OpenStack Neutron. DeployStack uses `ifupdown` for OVS bridge configuration, as Netplan may interfere with it.
 
-### 2. Configuring the main interface with `ifupdown`
+### 2. Configuring the interfaces with `ifupdown`
 
-Create a new file in `/etc/network/interfaces.d/network` to configure the main interface with this basic configuration:
+Create a new file in `/etc/network/interfaces.d/network` to configure your interface(s) with this basic configuration:
 
 ```bash
 auto lo
@@ -43,7 +43,7 @@ iface <interface-name> inet static
     dns-nameservers <dns-servers> # Example: 8.8.8.8, 1.1.1.1
 ```
 
-> ⚠️ Please note that this configuration file assumes an Ethernet interface. In case of other types of interfaces and configurations, adapt the configuration for your environment.
+> ⚠️ Please note that this configuration assumes Ethernet interfaces. For other types of interfaces or different setups, adapt the configuration to match your environment.
 
 ### 3. Restarting `ifupdown`
 
