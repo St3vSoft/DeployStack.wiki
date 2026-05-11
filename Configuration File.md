@@ -212,7 +212,7 @@ Nova compute configuration.
 | `NOVA_COMPUTE_VIRT_TYPE` | `kvm` | Virtualization type. Use `kvm` on bare metal, `qemu` inside a virtual machine (nested virtualization). |
 | `CPU_ALLOCATION_RATIO` | `4.0` | Overcommit ratio for vCPUs (e.g. `4.0` means 4 vCPUs per physical core). |
 | `RAM_ALLOCATION_RATIO` | `1.5` | Overcommit ratio for RAM. |
-| `DISK_ALLOCATION_RATIO` | `1.0` | Overcommit ratio for disk. |
+| `DISK_ALLOCATION_RATIO` | `1.5` | Overcommit ratio for disk. |
 
 ---
 
