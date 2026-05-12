@@ -55,6 +55,8 @@ sudo systemctl restart networking
 
 The system is now ready for deployment.
 
+> ⚠️ If the `networking` service fails to restart, which can happen, reboot the system directly.
+
 ---
 
 ## Deployment Paths
