@@ -23,7 +23,7 @@ Now that `ifupdown` has been successfully installed, enable it at system startup
 sudo systemctl enable networking
 ```
 
-At this point ifupdown is ready to configure the main network.
+At this point `ifupdown` is ready to configure the main network.
 
 > **Why?** Netplan is not suitable for the networking model used by OpenStack Neutron. DeployStack uses `ifupdown` for OVS bridge configuration, as Netplan may interfere with it.
 
