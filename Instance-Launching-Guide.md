@@ -126,6 +126,8 @@ deploystack launch --name my-win-vm --image windows-server-2022 --password MySec
 deploystack launch --name my-vm --image ubuntu --flavor m1.medium --keypair my-existing-keypair
 ```
 
+> ⚠️ **Note**: If an instance is launched on a network other than the internal/private tenant network (e.g., a public/provider network), floating IP allocation will be skipped. The instance already has a directly routable IP, and assigning a floating IP is unnecessary and may be restricted for security reasons.
+
 ## Accessing Launched Instances from Dashboard
 
 You can point any browser to: `http://<HOST_IP>/dashboard` and reach the Login page
