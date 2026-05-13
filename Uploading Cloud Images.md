@@ -26,7 +26,7 @@ The `image upload` command currently supports the following Linux distributions 
 | **Debian**        | 11 (Bullseye), 12 (Bookworm), 13 (Trixie) | `https://cdimage.debian.org/cdimage/cloud/{version}/latest/debian-{version}-genericcloud-{arch}.qcow2`                                                                                           | Fully supported                                              |
 | **Fedora**        | 22–43                                     | `https://fedora.mirror.garr.it/fedora/linux/releases/{version}/Cloud/{arch}/images/Fedora-Cloud-Base-Generic-{version}.{arch}.qcow2` `https://archives.fedoraproject.org/...` (*older releases*) | Fully supported                                              |
 | **CentOS Stream** | 6, 7, 8, 9, 10                            | `https://cloud.centos.org/centos/{version}/{arch}/images/CentOS-Stream-{version}-GenericCloud.qcow2`                                                                                             | Fully supported; legacy CentOS versions use alternative URLs |
-| **openSUSE**      | —                                         | Not yet implemented                                                                                                                                                                              | Coming soon                                                  |
+| **openSUSE**      | —                                         | Images no longer available for download                                                                                                                                                                             | -                                                  |
 
 > ℹ️ The `{arch}` placeholder in the URL **must match the `--arch` argument** you specify (e.g., `x86_64`, `aarch64`). It is **not automatically detected** from your system.
 
@@ -45,8 +45,6 @@ Upload Debian 12 for amd64:
 ```bash
 deploystack image upload --os debian --version 12 --arch amd64
 ```
-
-> ⚠️ Note: openSUSE is currently not supported and will be added in future releases.
 
 ---
 

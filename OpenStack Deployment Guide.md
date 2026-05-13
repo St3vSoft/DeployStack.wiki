@@ -47,15 +47,20 @@ iface <interface-name> inet static
 
 ### 3. Restarting `ifupdown`
 
-For the changes to take effect, restart the `networking` service:
+Before restarting the networking service, flush the IP addresses from all relevant interfaces:
+
+```bash
+sudo ip addr flush dev <interface-name>
+```
+
+Then, restart the `networking` service to apply the changes:
 
 ```bash
 sudo systemctl restart networking
 ```
 
-The system is now ready for deployment.
+> **Tip:** If the networking service fails to restart, you can either repeat the flush for each interface, or reboot the system to ensure all network settings are applied.
 
-> ⚠️ If the `networking` service fails to restart, which can happen, reboot the system directly.
 
 ---
 
