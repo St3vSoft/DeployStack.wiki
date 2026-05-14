@@ -97,7 +97,7 @@ DeployStack was born out of the gap between tools like Devstack (too dirty, deve
 | Debian/Ubuntu support | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ |
 | No prior expertise required | ✅ | ⚠️ | ❌ | ❌ | ❌ | ✅ | ✅ |
 | Cinder works out of the box | ⚠️ | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ |
-| Instances have internet access OOB | ⚠️ | ⚠️ | ✅ | ✅ | ✅ | ⚠️ | ✅ |
+| Instances have internet access OOB | ⚠️ | ⚠️ | ✅ | ✅ | ✅ | ❌ | ✅ |
 | Automatic network discovery | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 | OVS / OVN choice | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ |
 | Horizon included | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
