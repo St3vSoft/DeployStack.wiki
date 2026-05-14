@@ -97,7 +97,7 @@ DeployStack was born out of the gap between tools like Devstack (too dirty, deve
 | Debian/Ubuntu support | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ |
 | No prior expertise required | ✅ | ⚠️ | ❌ | ❌ | ❌ | ✅ | ✅ |
 | Cinder works out of the box | ⚠️ | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ |
-| Instances have internet access OOB | ⚠️ | ⚠️ | ✅ | ✅ | ✅ | ❌ | ✅ |
+| Instances have internet access OOB | ⚠️ | ⚠️ | ✅ | ✅ | ✅ | ⚠️ | ✅ |
 | Automatic network discovery | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 | OVS / OVN choice | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ |
 | Horizon included | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -105,6 +105,8 @@ DeployStack was born out of the gap between tools like Devstack (too dirty, deve
 | Actively maintained | ✅ | ❌ | ❌ | ✅ | ✅ | ⚠️ | ✅ |
 
 > ⚠️ = partial support or requires additional manual steps
+> ❌ = No native support
+> ✅ = Natively supported
 
 ---
 
@@ -113,6 +115,8 @@ DeployStack was born out of the gap between tools like Devstack (too dirty, deve
 DeployStack is not trying to replace Kolla-Ansible or Juju for production environments — those tools exist for a reason and do their job well. DeployStack targets the space that has historically been underserved: **a single node, working out of the box, for someone who wants to use OpenStack rather than spend days configuring it**.
  
 The trade-off is transparency: DeployStack achieves its "works immediately" goal by making **deep, invasive changes to the host system** — reconfiguring the network, creating OVS bridges, setting up LVM volumes, and installing a large number of system packages. The host effectively becomes dedicated to OpenStack after deployment. Tools like Kolla-Ansible are far less invasive thanks to containerization, but require significantly more expertise to set up.
+
+> ⚠️ **Virtualized environments**: If running DeployStack inside a VMware, VirtualBox, or KVM virtual machine, make sure `provider_networks` uses `type: flat`. VLAN provider networks require a physical or virtual switch configured with 802.1Q trunk ports.
  
 ---
 
