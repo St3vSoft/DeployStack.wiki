@@ -11,6 +11,9 @@ Welcome to the **DeployStack** wiki. This page documents all available CLI comma
 - [launch](#launch)
 - [image upload](#image-upload)
 - [image remove](#image-remove)
+- [volume create](#volume-create)
+- [volume attach](#volume-attach)
+- [volume detach](#volume-detach)
 
 ---
 
