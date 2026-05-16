@@ -50,6 +50,20 @@ A floating IP is **automatically allocated and attached** to every instance laun
 
 ---
 
+### Timeout Considerations
+
+The `--timeout` argument sets the maximum time (in seconds) to wait for the instance to become active.
+
+> ℹ️ **Note:** Large or resource-intensive images may take longer to boot on the first launch because the disk image must be copied from Glance to the compute node. Subsequent launches are usually faster due to caching of the image.
+
+Example:
+
+```bash
+deploystack launch --name my-vm --image windows-server-2016 --timeout 5000
+```
+
+---
+
 ## Output
 
 Once the instance is running, the tool prints a summary with everything needed to connect:

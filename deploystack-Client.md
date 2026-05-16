@@ -93,6 +93,7 @@ deploystack launch [options]
 | `--keypair <keypair>` | *(auto-generated)* | SSH key to log into the instance. Leave empty to let the utility generate a new keypair automatically. |
 | `--password <password>` | — | Password for the administrator user (for compatible Linux/Windows images only). |
 | `--network <network>` | `internal` | The main network that will be connected to the instance |
+| `--timeout <seconds>`                  | `100`              | Maximum time to wait for the instance to become active.  (Useful for large images)       |
 
 ### Example
 
