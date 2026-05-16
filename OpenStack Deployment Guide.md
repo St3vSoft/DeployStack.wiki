@@ -118,6 +118,8 @@ deploystack generate-config ~/openstack-config.yaml
 deploystack deploy --config-file ~/openstack-config.yaml
 ```
 
+> ⚠️ **Virtualized environments**: If running DeployStack inside a VMware, VirtualBox, or KVM virtual machine, make sure `provider_networks` uses `type: flat`. VLAN provider networks require a physical or virtual switch configured with 802.1Q trunk ports.
+ 
 ---
 
 ## Deployment Completion

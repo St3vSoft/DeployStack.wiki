@@ -116,8 +116,6 @@ DeployStack is not trying to replace Kolla-Ansible or Juju for production enviro
  
 The trade-off is transparency: DeployStack achieves its "works immediately" goal by making **deep, invasive changes to the host system** — reconfiguring the network, creating OVS bridges, setting up LVM volumes, and installing a large number of system packages. The host effectively becomes dedicated to OpenStack after deployment. Tools like Kolla-Ansible are far less invasive thanks to containerization, but require significantly more expertise to set up.
 
-> ⚠️ **Virtualized environments**: If running DeployStack inside a VMware, VirtualBox, or KVM virtual machine, make sure `provider_networks` uses `type: flat`. VLAN provider networks require a physical or virtual switch configured with 802.1Q trunk ports.
- 
 ---
 
 *For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/DeployStack).*
