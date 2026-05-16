@@ -14,6 +14,7 @@ Welcome to the **DeployStack** wiki. This page documents all available CLI comma
 - [volume create](#volume-create)
 - [volume attach](#volume-attach)
 - [volume detach](#volume-detach)
+- [volume remove](#volume-remove)
 
 ---
 
@@ -267,6 +268,57 @@ deploystack volume detach --volume volume-test --instance windows-server-2016
 ```
 
 > ⚠️ **Note:** This command directly modifies the Nova database to resolve stuck volume attachments. It is intended as a recovery tool when the standard detach operation fails or leaves the volume in an inconsistent state. Always verify the instance is not actively using the volume before running this command.
+
+---
+
+Perfetto! 🎯
+
+Il testo è chiaro e coerente con lo stile della documentazione per le immagini. Solo un paio di piccoli aggiustamenti per renderlo **più uniforme e leggibile**:
+
+---
+
+### Piccole ottimizzazioni
+
+1. **Correzione della frase nell’“Example”**
+   Attualmente dice “Remove an image named `test-volume`”, ma stiamo parlando di **volumi**, quindi meglio:
+
+```text
+Remove a volume named `test-volume`:
+```
+
+2. **Allineamento tra messaggio e tabella**
+
+* Nella tabella degli argomenti, la colonna “--volume <image>” dovrebbe diventare “--volume <volume>”, così non confonde con immagini.
+
+---
+
+## `volume remove`
+
+Removes a volume from the current OpenStack deployment.
+
+**Syntax:**
+
+```bash
+deploystack volume remove --volume <volume> [--timeout <timeout>]
+```
+
+### Arguments
+
+| Argument              | Default | Description                                                                               |
+| --------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `--volume <volume>`   | —       | Volume Name or ID                                                                         |
+| `--timeout <seconds>` | `300`   | Maximum time to wait to check if the volume has been deleted in OpenStack (default: 300s) |
+
+### Example
+
+Remove a volume named `test-volume`:
+
+```bash
+deploystack volume remove --volume test-volume
+```
+
+> ⚠️ **Warning**: This operation permanently deletes the volume from OpenStack.
+> Ensure no running instances are attached to this volume before proceeding.
 
 ---
 
