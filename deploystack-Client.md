@@ -223,7 +223,7 @@ deploystack volume attach --volume <name> --instance <instance>
 | Argument       | Default | Description                              |
 | -------------- | ------- | ---------------------------------------- |
 | `--volume <volume>` | -       | ID or name of the volume to attach |
-| `--instance <instance>` | -       | ID or name of the instance to attach the volume to. |
+| `--instance <instance>` | -       | ID or name of the instance to attach the volume to |
 
 ### Example
 
@@ -249,8 +249,8 @@ deploystack volume detach --volume <volume> --instance <instance>
 
 | Argument | Default | Description |
 |---|---|---|
-| `--volume <volume>` | — | ID or name of the volume to detach. |
-| `--instance <instance>` | — | ID or name of the instance to detach the volume from. |
+| `--volume <volume>` | — | ID or name of the volume to detach |
+| `--instance <instance>` | — | ID or name of the instance to detach the volume from |
 
 ### How it works
 
