@@ -151,17 +151,16 @@ Removes an image from the current OpenStack deployment.
 **Syntax:**
 
 ```bash
-deploystack image remove <image_name>
+deploystack image remove --image <image> [--timeout <timeout>]
 ```
 
 ### Arguments
 
 | Argument       | Default | Description                              |
 | -------------- | ------- | ---------------------------------------- |
-| `--image-name <image_name>` | —       | Name of the image to remove from Glance. |
-| `--image-id <image_id>`   | —       | ID of the image to remove from Glance.   |
+| `--image <image>` | —       | Name or ID of the image to remove from Glance. |
+| `--timeout <seconds>`                  | `300`              | Maximum time to wait to check if the image has been deleted in OpenStack (default: 300s)         |
 
-> **Note:** You must specify **either** `--image-name` **or** `--image-id`.
 
 ### Example
 
@@ -172,6 +171,99 @@ deploystack image remove ubuntu-jammy-amd64
 ```
 
 > **Warning:** This operation permanently deletes the image from OpenStack. Ensure no running instances rely on this image.
+
+---
+
+## `volume create`
+
+Create a new volume in the OpenStack distribution
+
+**Syntax:**
+
+```bash
+deploystack volume create --name <name> --size <size-in-gb> [--is-bootable] [--image <image>]
+```
+
+### Arguments
+
+| Argument       | Default | Description                              |
+| -------------- | ------- | ---------------------------------------- |
+| `--image <image>` | *(auto-generated)*       | The name of the volume to create |
+| `--size <size-in-gb>`                  | `5`              | The size of the volume in GB (default: 5 GB)         |
+| `--is-bootable`                  | -              | Mark the volume as bootable. Use this flag if the volume should be usable as a boot disk        |
+| `--image`                  | -              | Optional Glance image ID or name to create the volume from         |
+
+
+### Example
+
+Create an empty volume:
+
+```bash
+deploystack volume create --name volume-test --size 5
+```
+
+---
+
+
+## `volume attach`
+
+Attach the volume to a specific instance
+
+**Syntax:**
+
+```bash
+deploystack volume attach --volume <name> --instance <instance>
+```
+
+### Arguments
+
+| Argument       | Default | Description                              |
+| -------------- | ------- | ---------------------------------------- |
+| `--volume <volume>` | -       | ID or name of the volume to attach |
+| `--instance <instance>` | -       | ID or name of the instance to attach the volume to. |
+
+### Example
+
+Attach a specific volume to an instance:
+
+```bash
+deploystack volume attach --volume volume-test --instance windows-server-2016
+```
+
+---
+
+## `volume detach`
+
+Detaches a volume from an instance, bypassing the common OpenStack bug where volumes get stuck in `attached` or `detaching` state and cannot be removed through Horizon or the standard CLI.
+
+**Syntax:**
+
+```bash
+deploystack volume detach --volume <volume> --instance <instance>
+```
+
+### Arguments
+
+| Argument | Default | Description |
+|---|---|---|
+| `--volume <volume>` | — | ID or name of the volume to detach. |
+| `--instance <instance>` | — | ID or name of the instance to detach the volume from. |
+
+### How it works
+
+Unlike the standard `openstack server remove volume` command, `deploystack volume detach` performs three steps to ensure the volume is fully released:
+
+1. **API detach** — sends the standard detach request to Nova
+2. **State reset** — resets the volume status to `available` and the attach status to `detached` in Cinder, resolving stuck states
+3. **Database cleanup** — marks the volume attachment as deleted in the Nova database, removing any stale reference that would prevent future operations
+
+### Example
+
+```bash
+deploystack volume detach --volume volume-test --instance windows-server-2016
+```
+
+> ⚠️ **Note:** This command directly modifies the Nova database to resolve stuck volume attachments. It is intended as a recovery tool when the standard detach operation fails or leaves the volume in an inconsistent state. Always verify the instance is not actively using the volume before running this command.
 
 ---
 
