@@ -271,27 +271,6 @@ deploystack volume detach --volume volume-test --instance windows-server-2016
 
 ---
 
-Perfetto! 🎯
-
-Il testo è chiaro e coerente con lo stile della documentazione per le immagini. Solo un paio di piccoli aggiustamenti per renderlo **più uniforme e leggibile**:
-
----
-
-### Piccole ottimizzazioni
-
-1. **Correzione della frase nell’“Example”**
-   Attualmente dice “Remove an image named `test-volume`”, ma stiamo parlando di **volumi**, quindi meglio:
-
-```text
-Remove a volume named `test-volume`:
-```
-
-2. **Allineamento tra messaggio e tabella**
-
-* Nella tabella degli argomenti, la colonna “--volume <image>” dovrebbe diventare “--volume <volume>”, così non confonde con immagini.
-
----
-
 ## `volume remove`
 
 Removes a volume from the current OpenStack deployment.
