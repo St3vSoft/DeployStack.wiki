@@ -15,6 +15,7 @@ Welcome to the **DeployStack** wiki. This page documents all available CLI comma
 - [volume attach](#volume-attach)
 - [volume detach](#volume-detach)
 - [volume remove](#volume-remove)
+- [volume reset](#volume-reset)
 
 ---
 
@@ -298,6 +299,32 @@ deploystack volume remove --volume test-volume
 
 > ⚠️ **Warning**: This operation permanently deletes the volume from OpenStack.
 > Ensure no running instances are attached to this volume before proceeding.
+
+---
+
+## `volume reset`
+
+Reset the state of a volume that has become inconsistent
+
+**Syntax:**
+
+```bash
+deploystack volume remove --volume <volume>
+```
+
+### Arguments
+
+| Argument              | Default | Description                                                                               |
+| --------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `--volume <volume>`   | —       | Volume Name or ID                                                                         |
+
+### Example
+
+Reset a volume state named `test-volume`:
+
+```bash
+deploystack volume reset --volume test-volume
+```
 
 ---
 
