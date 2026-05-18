@@ -309,7 +309,7 @@ Reset the state of a volume that has become inconsistent
 **Syntax:**
 
 ```bash
-deploystack volume remove --volume <volume>
+deploystack volume reset --volume <volume>
 ```
 
 ### Arguments
