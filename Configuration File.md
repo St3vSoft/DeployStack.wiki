@@ -190,6 +190,7 @@ Block storage configuration for the Cinder service. Uses LVM as the backend.
 cinder:
   lvm:
     PHYSICAL_VOLUME: ""
+    CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH: "/dev/loop0"
     CINDER_VOLUME_LVM_IMAGE_FILE_PATH: "/var/lib/cinder/cinder-volumes.img"
     CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB: "20"
 ```
