@@ -133,7 +133,7 @@ deploystack image upload [options]
 
 ### Example
 
-Upload an Ubuntu Bionic image with default settings:
+Upload an Ubuntu Noble image with default settings:
 
 ```bash
 deploystack image upload --os ubuntu --version noble
