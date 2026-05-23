@@ -317,6 +317,7 @@ deploystack volume reset --volume <volume>
 | Argument              | Default | Description                                                                               |
 | --------------------- | ------- | ----------------------------------------------------------------------------------------- |
 | `--volume <volume>`   | —       | Volume Name or ID                                                                         |
+| `--force`   | —       | Skip safety checks and force the volume status reset                                                                        |
 
 ### Example
 
@@ -325,6 +326,11 @@ Reset a volume state named `test-volume`:
 ```bash
 deploystack volume reset --volume test-volume
 ```
+
+> ⚠️ **WARNING**:
+> Use `--force` only in special recovery scenarios, for example when an instance has already been deleted but the volume still has ghost attachments and remains marked as `in-use`.
+>
+> Never use `--force` if the volume is actively attached to a running instance, as this may cause data corruption or inconsistent states.
 
 ---
 
