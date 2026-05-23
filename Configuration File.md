@@ -35,7 +35,7 @@ deploystack deploy --config-file <path>
 
 ## `passwords`
 
-Service passwords used during deployment. All fields must be filled in before starting the deployment.
+All passwords used during deployment. All fields must be filled in before starting the deployment.
 
 | Key | Description |
 |---|---|
