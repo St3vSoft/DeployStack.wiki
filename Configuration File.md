@@ -67,6 +67,8 @@ Host network configuration. These values are automatically populated when using 
 | `HOST_IP` | IP address of the host machine (e.g. `192.168.1.100`). |
 | `HOST_IP_NETMASK` | Netmask of the host network (e.g. `255.255.255.0`). |
 | `HOST_IP_CIDR` | Host IP in CIDR notation (e.g. `192.168.1.100/24`). |
+| `HOST_IP_GATEWAY` | The host's IP address gateway  (e.g. `192.168.1.1`)|
+| `HOST_MGMT_INTERFACE` | Name of the host’s management network interface (e.g., `ens33`, `eth0`). |
 
 **Example:**
 
@@ -75,7 +77,12 @@ network:
   HOST_IP: "192.168.1.100"
   HOST_IP_NETMASK: "255.255.255.0"
   HOST_IP_CIDR: "192.168.1.100/24"
+  HOST_IP_GATEWAY: "192.168.1.1"
+  HOST_MGMT_INTERFACE: "eth0"
 ```
+
+> ⚠️ **Warning:**  
+> If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `OVS_PUBLIC_BRIDGE_INTERFACE`, a dual-NIC setup will be automatically configured.
 
 ---
 
