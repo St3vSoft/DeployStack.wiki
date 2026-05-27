@@ -186,7 +186,7 @@ Create a new volume in the OpenStack distribution
 **Syntax:**
 
 ```bash
-deploystack volume create --name <name> --size <size-in-gb> [--is-bootable] [--image <image>]
+deploystack volume create --name <name> --size <size-in-gb> [--is-bootable] [--image <image>] [--backup <backup>] [--snapshot <snapshot>]
 ```
 
 ### Arguments
