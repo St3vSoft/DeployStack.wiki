@@ -48,6 +48,8 @@ The `--password` argument sets the administrator password on the instance via **
 
 A floating IP is **automatically allocated and attached** to every instance launched with this command. No manual steps are required.
 
+> ⚠️ **Note**: If an instance is launched on a network other than the internal/private tenant network (e.g., a public/provider network), floating IP allocation will be skipped. The instance already has a directly routable IP, and assigning a floating IP is unnecessary and may be restricted for security reasons.
+
 ---
 
 ### Timeout Considerations
@@ -139,8 +141,6 @@ deploystack launch --name my-win-vm --image windows-server-2022 --password MySec
 ```bash
 deploystack launch --name my-vm --image ubuntu --flavor m1.medium --keypair my-existing-keypair
 ```
-
-> ⚠️ **Note**: If an instance is launched on a network other than the internal/private tenant network (e.g., a public/provider network), floating IP allocation will be skipped. The instance already has a directly routable IP, and assigning a floating IP is unnecessary and may be restricted for security reasons.
 
 ## Accessing Launched Instances from Dashboard
 
