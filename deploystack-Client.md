@@ -219,7 +219,7 @@ Attach the volume to a specific instance
 **Syntax:**
 
 ```bash
-deploystack volume attach --volume <name> --instance <instance>
+deploystack volume attach --volume <volume> --instance <instance>
 ```
 
 ### Arguments
