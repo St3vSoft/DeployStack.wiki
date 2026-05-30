@@ -191,14 +191,15 @@ deploystack volume create --name <name> --size <size-in-gb> [--is-bootable] [--i
 
 ### Arguments
 
-| Argument       | Default | Description                              |
-| -------------- | ------- | ---------------------------------------- |
-| `--image <image>` | *(auto-generated)*       | The name of the volume to create |
-| `--size <size-in-gb>`                  | `5`              | The size of the volume in GB (default: 5 GB)         |
-| `--is-bootable`                  | -              | Mark the volume as bootable. Use this flag if the volume should be usable as a boot disk        |
-| `--image`                  | -              | Optional Glance image ID or name to create the volume from         |
-| `--backup`                  | -              | Optional Cinder Volume Backup ID or name to create the volume from         |
-| `--snapshot`                  | -              | Optional Cinder Volume Snapshot ID or name to create the volume from         |
+| Argument              | Default            | Description                                                                              |
+| --------------------- | ------------------ | ---------------------------------------------------------------------------------------- |
+| `--image <image>`     | *(auto-generated)* | The name of the volume to create                                                         |
+| `--size <size-in-gb>` | `5`                | The size of the volume in GB (default: 5 GB)                                             |
+| `--is-bootable`       | -                  | Mark the volume as bootable. Use this flag if the volume should be usable as a boot disk |
+| `--image`             | -                  | Optional Glance image ID or name to create the volume from                               |
+| `--backup`            | -                  | Optional Cinder Volume Backup ID or name to create the volume from                       |
+| `--snapshot`          | -                  | Optional Cinder Volume Snapshot ID or name to create the volume from                     |
+| `--timeout`                      | `300`                    | Maximum time in seconds to wait for the volume to become available in OpenStack (default: 300s)                                                                                        |
 
 
 ### Example

@@ -129,7 +129,8 @@ Used only when `DRIVER` is set to `ovs`.
 | `CREATE_BRIDGES` | `yes` | Automatically create OVS bridges during deployment. |
 | `PUBLIC_BRIDGE_INTERFACE` | — | Physical network interface to attach to the public bridge (auto-detected with `--allinone`). |
 | `PUBLIC_BRIDGE` | `br-ex` | Name of the OVS bridge for the external/public network. |
-| `INTERNAL_BRIDGE` | `br-internal` | Name of the OVS bridge for the internal tenant network. Not used with OVN. |
+| `INTERNAL_BRIDGE` | `br-internal` | Name of the OVS bridge for the internal flat tenant network. Not used with OVN. |
+| `TUNNEL_BRIDGE` | `br-tun` | Name of the OVS bridge used for tunnel-based tenant networks (VXLAN/GRE). Required when using tunneling; not used for flat or VLAN networks. |
 
 ### `neutron.ovn` — OVN-specific settings
 
