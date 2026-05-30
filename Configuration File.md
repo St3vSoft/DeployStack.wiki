@@ -153,7 +153,7 @@ Common to both OVS and OVN.
 
 | Key | Default | Description |
 |---|---|---|
-| `TYPE` | `geneve` | Tenant network type. OVN supports `geneve`; OVS supports `vxlan`, `gre`, `vlan`. |
+| `TYPE` | `geneve` | Tenant network type. OVN supports `geneve`, `vxlan`, `flat` ; OVS supports `vxlan`, `vlan`, `flat`. |
 | `VNI_RANGE` | `1:65536` | Range of VNI (Virtual Network Identifier) values. |
 
 ### `neutron.provider_networks` — Provider networks
