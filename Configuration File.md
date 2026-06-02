@@ -175,7 +175,7 @@ provider_networks:
 > **Note:** If the OVS driver is used with `tenant_network.TYPE: vxlan`, DeployStack creates the standard OpenStack bridges `br-int`, `br-tun`, and `br-ex`. The optional `br-internal` bridge is not created because VXLAN tenant networks do not require a dedicated internal flat-network bridge.
 
 
-### Open vSwitch Bridge Architecture {#open-vswitch-bridge-architecture}
+### Open vSwitch Bridge Architecture
 
 When using the **OVS** Neutron driver, DeployStack may create several Open vSwitch bridges depending on the selected tenant network type:
 
