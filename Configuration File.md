@@ -26,7 +26,7 @@ deploystack deploy --config-file <path>
 - [network](#network)
 - [public_network](#public_network)
 - [neutron](#neutron)
-  - [Open vSwitch bridge architecture](#open-vswitch-bridge-architecture-open-vswitch-bridge-architecture)
+  - [Open vSwitch bridge architecture](#open-vswitch-bridge-architecture)
 - [cinder](#cinder)
 - [compute](#compute)
 - [optional_services](#optional_services)
