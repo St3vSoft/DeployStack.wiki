@@ -242,7 +242,7 @@ deploystack volume attach --volume volume-test --instance windows-server-2016
 
 ## `volume detach`
 
-Detaches a volume from an instance, bypassing the common OpenStack bug where volumes get stuck in `attached` or `detaching` state and cannot be removed through Horizon or the standard CLI.
+Detaches a volume from an instance
 
 **Syntax:**
 
@@ -257,21 +257,12 @@ deploystack volume detach --volume <volume> --instance <instance>
 | `--volume <volume>` | — | ID or name of the volume to detach |
 | `--instance <instance>` | — | ID or name of the instance to detach the volume from |
 
-### How it works
-
-Unlike the standard `openstack server remove volume` command, `deploystack volume detach` performs three steps to ensure the volume is fully released:
-
-1. **API detach** — sends the standard detach request to Nova
-2. **State reset** — resets the volume status to `available` and the attach status to `detached` in Cinder, resolving stuck states
-3. **Database cleanup** — marks the volume attachment as deleted in the Nova database, removing any stale reference that would prevent future operations
 
 ### Example
 
 ```bash
 deploystack volume detach --volume volume-test --instance windows-server-2016
 ```
-
-> ⚠️ **Note:** This command directly modifies the Nova database to resolve stuck volume attachments. It is intended as a recovery tool when the standard detach operation fails or leaves the volume in an inconsistent state. Always verify the instance is not actively using the volume before running this command.
 
 ---
 
