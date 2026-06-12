@@ -24,7 +24,6 @@ deploystack deploy --config-file <path>
 
 - [passwords](#passwords)
 - [network](#network)
-- [public_network](#public_network)
 - [neutron](#neutron)
   - [Open vSwitch bridge architecture](#open-vswitch-bridge-architecture)
 - [cinder](#cinder)
