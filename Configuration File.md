@@ -69,6 +69,7 @@ Host network configuration. These values are automatically populated when using 
 | `HOST_IP_NETMASK` | Netmask of the host network (e.g. `255.255.255.0`). |
 | `HOST_IP_CIDR` | Host IP in CIDR notation (e.g. `192.168.1.100/24`). |
 | `HOST_IP_GATEWAY` | The host's IP address gateway  (e.g. `192.168.1.1`)|
+| `HOST_DNS_SERVERS` | The host's DNS server(s) (e.g. `8.8.8.8`). |
 | `HOST_MGMT_INTERFACE` | Name of the host’s management network interface (e.g., `ens33`, `eth0`). |
 
 **Example:**
@@ -79,37 +80,16 @@ network:
   HOST_IP_NETMASK: "255.255.255.0"
   HOST_IP_CIDR: "192.168.1.100/24"
   HOST_IP_GATEWAY: "192.168.1.1"
+  HOST_DNS_SERVERS:
+  - 8.8.8.8
+  - 8.8.4.4
+
   HOST_MGMT_INTERFACE: "eth0"
 ```
 
 > ⚠️ **Warning:**  
 > If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `OVS_PUBLIC_BRIDGE_INTERFACE`, a dual-NIC setup will be automatically configured.
 
----
-
-## `public_network`
-
-Defines the external provider network that Neutron will use to allocate floating IPs. This must match your actual physical network.
-
-| Key | Description |
-|---|---|
-| `PUBLIC_SUBNET_CIDR` | CIDR of the public subnet (e.g. `192.168.1.0/24`). |
-| `PUBLIC_SUBNET_RANGE_START` | First IP of the floating IP pool (e.g. `192.168.1.200`). |
-| `PUBLIC_SUBNET_RANGE_END` | Last IP of the floating IP pool (e.g. `192.168.1.250`). |
-| `PUBLIC_SUBNET_GATEWAY` | Gateway of the public subnet (e.g. `192.168.1.1`). |
-| `PUBLIC_SUBNET_DNS_SERVERS` | DNS server(s) for instances (e.g. `8.8.8.8`). |
-
-**Example:**
-
-```yaml
-public_network:
-  PUBLIC_SUBNET_CIDR: "192.168.1.0/24"
-  PUBLIC_SUBNET_RANGE_START: "192.168.1.200"
-  PUBLIC_SUBNET_RANGE_END: "192.168.1.250"
-  PUBLIC_SUBNET_GATEWAY: "192.168.1.1"
-  PUBLIC_SUBNET_DNS_SERVERS: 
-  - 8.8.8.8
-```
 
 ---
 
@@ -194,6 +174,29 @@ When using the **OVS** Neutron driver, DeployStack may create several Open vSwit
 
 Future releases are expected to add support for multiple provider networks and bridge mappings.
 
+### `neutron.public_network` - External provider network settings
+
+Defines the external provider network that Neutron will use to allocate floating IPs. This must match your actual physical network.
+
+| Key | Description |
+|---|---|
+| `PUBLIC_SUBNET_CIDR` | CIDR of the public subnet (e.g. `192.168.1.0/24`). |
+| `PUBLIC_SUBNET_RANGE_START` | First IP of the floating IP pool (e.g. `192.168.1.200`). |
+| `PUBLIC_SUBNET_RANGE_END` | Last IP of the floating IP pool (e.g. `192.168.1.250`). |
+| `PUBLIC_SUBNET_GATEWAY` | Gateway of the public subnet (e.g. `192.168.1.1`). |
+| `PUBLIC_SUBNET_DNS_SERVERS` | DNS server(s) for instances (e.g. `8.8.8.8`). |
+
+**Example:**
+
+```yaml
+public_network:
+  PUBLIC_SUBNET_CIDR: "192.168.1.0/24"
+  PUBLIC_SUBNET_RANGE_START: "192.168.1.200"
+  PUBLIC_SUBNET_RANGE_END: "192.168.1.250"
+  PUBLIC_SUBNET_GATEWAY: "192.168.1.1"
+  PUBLIC_SUBNET_DNS_SERVERS: 
+  - 8.8.8.8
+```
 
 ---
 
