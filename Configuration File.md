@@ -138,18 +138,120 @@ Common to both OVS and OVN.
 
 ### `neutron.provider_networks` — Provider networks
 
-Defines the physical network mappings for Neutron. By default, a single `public` flat network is mapped to `br-ex`.
+Defines the physical network mappings for Neutron. Each entry represents a provider network that Neutron will make available to instances.
+
+| Key | Required | Description |
+|---|---|---|
+| `name` | ✅ Yes | Logical name of the provider network (e.g. `public`, `internal`). |
+| `type` | ✅ Yes | Network type. Supported values: `flat`, `vlan`, `local`. |
+| `bridge` | ⚠️ Required if `type != local` | OVS bridge to attach this network to (e.g. `br-ex`). Must be omitted or ignored for `local` networks. |
+| `subnet` | ❌ Optional | Subnet definition for this network. See [subnet parameters](#provider-network-subnet-parameters) below. |
+
+#### Provider network subnet parameters
+
+When `subnet` is defined, the following keys are supported:
+
+| Key | Required | Description |
+|---|---|---|
+| `cidr` | ✅ Yes | Network address in CIDR notation (e.g. `192.168.1.0/24`). |
+| `gateway` | ❌ Optional | Gateway IP address. Must be within the CIDR. |
+| `range.start` | ❌ Optional | First IP of the allocation pool. Must be within the CIDR and less than `range.end`. |
+| `range.end` | ❌ Optional | Last IP of the allocation pool. Must be within the CIDR and greater than `range.start`. |
+| `dns` | ❌ Optional | List of DNS server IP addresses. |
+| `allow_dhcp` | ❌ Optional | Enable DHCP on this subnet. Accepted values: `yes` / `no` / `true` / `false`. Default: `yes`. |
+| `external` | ❌ Optional | Mark this network as external (used for floating IPs). Default: `no`. |
+| `attach_external_router` | ❌ Optional | Automatically attach this subnet to the external router. Requires `external: yes`. Default: `no`. |
+
+**Example — minimal flat network (no subnet):**
 
 ```yaml
 provider_networks:
-  - name: "public"
-    bridge: "br-ex"
-    type: "flat"
-  # Add more if you have multiple physnets:
-  # - name: "internal"
-  #   bridge: "br-internal"
-  #   type: "flat"
+  - name: public
+    bridge: br-ex
+    type: flat
 ```
+
+**Example — flat network with full subnet (floating IP pool):**
+
+```yaml
+provider_networks:
+  - name: public
+    bridge: br-ex
+    type: flat
+    subnet:
+      cidr: 192.168.1.0/24
+      gateway: 192.168.1.1
+      range:
+        start: 192.168.1.200
+        end: 192.168.1.250
+      dns:
+        - 1.1.1.1
+        - 8.8.8.8
+      allow_dhcp: yes
+      external: yes
+      attach_external_router: yes
+```
+
+**Example — isolated local network:**
+
+```yaml
+provider_networks:
+  - name: isolated
+    type: local
+    subnet:
+      cidr: 192.168.99.0/24
+      gateway: 192.168.99.1
+      range:
+        start: 192.168.99.10
+        end: 192.168.99.100
+      allow_dhcp: true
+```
+
+**Example — multiple provider networks:**
+
+```yaml
+provider_networks:
+  - name: public
+    bridge: br-ex
+    type: flat
+    subnet:
+      cidr: 192.168.1.0/24
+      gateway: 192.168.1.1
+      range:
+        start: 192.168.1.200
+        end: 192.168.1.250
+      dns:
+        - 1.1.1.1
+      external: yes
+      attach_external_router: yes
+
+  - name: test
+    bridge: br-ens38
+    type: flat
+    subnet:
+      cidr: 192.168.175.0/24
+      gateway: 192.168.175.2
+      range:
+        start: 192.168.175.20
+        end: 192.168.175.200
+      dns:
+        - 1.1.1.1
+      external: yes
+      attach_external_router: yes
+
+  - name: isolated
+    type: local
+    subnet:
+      cidr: 192.168.99.0/24
+      gateway: 192.168.99.1
+      range:
+        start: 192.168.99.10
+        end: 192.168.99.100
+      allow_dhcp: true
+```
+
+> ⚠️ **Current limitation:** DeployStack currently supports only one external provider bridge (`br-ex`) and one optional internal provider bridge (`br-internal`). Additional entries defined in `provider_networks` are parsed and validated, but only the first external bridge will be created automatically. Full multi-bridge support is planned for a future release.
+
 
 > **Note:** If the OVS driver is used with `tenant_network.TYPE: vxlan`, DeployStack creates the standard OpenStack bridges `br-int`, `br-tun`, and `br-ex`. The optional `br-internal` bridge is not created because VXLAN tenant networks do not require a dedicated internal flat-network bridge.
 
