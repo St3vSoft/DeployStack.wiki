@@ -295,8 +295,6 @@ When using the **OVS** Neutron driver, DeployStack may create several Open vSwit
 
 > **Note:** When `tenant_network.TYPE` is set to `vxlan`, DeployStack does not create the optional `br-internal` bridge. VXLAN tenant traffic is handled through the standard OpenStack OVS architecture using `br-int` and `br-tun`, making an additional internal flat-network bridge unnecessary.
 
-Future releases are expected to add support for multiple provider networks and bridge mappings.
-
 ### `neutron.public_network` - External provider network settings
 
 Defines the external provider network that Neutron will use to allocate floating IPs. This must match your actual physical network.
