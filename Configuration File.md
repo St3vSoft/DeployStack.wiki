@@ -252,9 +252,33 @@ provider_networks:
 
 > ⚠️ **Current limitation:** DeployStack currently supports only one external provider bridge (`br-ex`) and one optional internal provider bridge (`br-internal`). Additional entries defined in `provider_networks` are parsed and validated, but only the first external bridge will be created automatically. Full multi-bridge support is planned for a future release.
 
-
 > **Note:** If the OVS driver is used with `tenant_network.TYPE: vxlan`, DeployStack creates the standard OpenStack bridges `br-int`, `br-tun`, and `br-ex`. The optional `br-internal` bridge is not created because VXLAN tenant networks do not require a dedicated internal flat-network bridge.
 
+### `neutron.bridges` — Additional OVS bridges
+
+Defines extra OVS bridges to create during deployment, beyond the default `br-ex`, `br-int`, `br-internal`, `br-tun` . Useful when you have multiple provider networks mapped to different physical interfaces.
+
+| Key | Required | Description |
+|---|---|---|
+| `name` | ✅ Yes | Name of the OVS bridge to create (e.g. `br-test`). |
+| `port` | ✅ Yes | Physical network interface to attach to this bridge (e.g. `ens38`). |
+
+**Example:**
+
+```yaml
+neutron:
+  bridges:
+    - name: br-test
+      port: enp0s8
+```
+
+> **Note:** The default OVS bridges (`br-int`, `br-tun`, `br-internal`) are automatically created and managed by Neutron (OVS agent or OVN) and must NOT be listed under `neutron.bridges`.
+
+> The public/external bridge (`br-ex` or `neutron.ovs.PUBLIC_BRIDGE` / `neutron.ovn.OVN_PUBLIC_BRIDGE`) is also managed separately and should not be included here unless explicitly configured as a provider bridge.
+
+> Only custom provider bridges (e.g. `br-test`, `br-storage`, etc.) must be defined in this section.
+
+> ⚠️ **Warning:** Each bridge listed here will have its port's IP configuration migrated to the bridge itself. Make sure the specified interface is not the management interface (`HOST_MGMT_INTERFACE`), or you risk losing network connectivity to the host.
 
 ### Open vSwitch Bridge Architecture
 
@@ -270,8 +294,6 @@ When using the **OVS** Neutron driver, DeployStack may create several Open vSwit
 > **Note:** `br-int` is the standard OpenStack integration bridge and is always required when using the OVS driver.
 
 > **Note:** When `tenant_network.TYPE` is set to `vxlan`, DeployStack does not create the optional `br-internal` bridge. VXLAN tenant traffic is handled through the standard OpenStack OVS architecture using `br-int` and `br-tun`, making an additional internal flat-network bridge unnecessary.
-
-> ⚠️ **Current limitation:** DeployStack currently supports only one external provider bridge (`br-ex`) and one optional internal provider bridge (`br-internal`). Additional entries defined in `provider_networks` are ignored and will not be created automatically.
 
 Future releases are expected to add support for multiple provider networks and bridge mappings.
 
