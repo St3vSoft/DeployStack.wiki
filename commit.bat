@@ -4,4 +4,4 @@ cls
 git add .
 git commit -m "update wiki"
 
-git push origin master
+git push origin origin/master
