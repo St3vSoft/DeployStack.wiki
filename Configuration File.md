@@ -153,14 +153,14 @@ When `subnet` is defined, the following keys are supported:
 
 | Key | Required | Description |
 |---|---|---|
-| `cidr` | ✅ Yes | Network address in CIDR notation (e.g. `192.168.1.0/24`). |
-| `gateway` | ❌ Optional | Gateway IP address. Must be within the CIDR. |
-| `range.start` | ❌ Optional | First IP of the allocation pool. Must be within the CIDR and less than `range.end`. |
-| `range.end` | ❌ Optional | Last IP of the allocation pool. Must be within the CIDR and greater than `range.start`. |
-| `dns` | ❌ Optional | List of DNS server IP addresses. |
-| `allow_dhcp` | ❌ Optional | Enable DHCP on this subnet. Accepted values: `yes` / `no` / `true` / `false`. Default: `yes`. |
-| `external` | ❌ Optional | Mark this network as external (used for floating IPs). Default: `no`. |
-| `attach_external_router` | ❌ Optional | Automatically attach this subnet to the external router. Requires `external: yes`. Default: `no`. |
+| `cidr` | Yes | Network address in CIDR notation (e.g. `192.168.1.0/24`). |
+| `gateway` | Optional | Gateway IP address. Must be within the CIDR. |
+| `range.start` | Optional | First IP of the allocation pool. Must be within the CIDR and less than `range.end`. |
+| `range.end` | Optional | Last IP of the allocation pool. Must be within the CIDR and greater than `range.start`. |
+| `dns` | Optional | List of DNS server IP addresses. |
+| `allow_dhcp` | Optional | Enable DHCP on this subnet. Accepted values: `yes` / `no` / `true` / `false`. Default: `yes`. |
+| `is_external` | Optional | Mark this network as external (used for floating IPs). Default: `no`. |
+| `attach_external_router` | Optional | Automatically attach this subnet to the external router. Default: `no`. |
 
 **Example — minimal flat network (no subnet):**
 
@@ -188,7 +188,7 @@ provider_networks:
         - 1.1.1.1
         - 8.8.8.8
       allow_dhcp: yes
-      external: yes
+      is_external: yes
       attach_external_router: yes
 ```
 
@@ -222,7 +222,7 @@ provider_networks:
         end: 192.168.1.250
       dns:
         - 1.1.1.1
-      external: yes
+      is_external: yes
       attach_external_router: yes
 
   - name: test
@@ -236,7 +236,7 @@ provider_networks:
         end: 192.168.175.200
       dns:
         - 1.1.1.1
-      external: yes
+      is_external: yes
       attach_external_router: yes
 
   - name: isolated
@@ -260,8 +260,8 @@ Defines extra OVS bridges to create during deployment, beyond the default `br-ex
 
 | Key | Required | Description |
 |---|---|---|
-| `name` | ✅ Yes | Name of the OVS bridge to create (e.g. `br-test`). |
-| `port` | ✅ Yes | Physical network interface to attach to this bridge (e.g. `ens38`). |
+| `name` |  Yes | Name of the OVS bridge to create (e.g. `br-test`). |
+| `port` |  Yes | Physical network interface to attach to this bridge (e.g. `ens38`). |
 
 **Example:**
 
