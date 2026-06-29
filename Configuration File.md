@@ -142,10 +142,10 @@ Defines the physical network mappings for Neutron. Each entry represents a provi
 
 | Key | Required | Description |
 |---|---|---|
-| `name` | ✅ Yes | Logical name of the provider network (e.g. `public`, `internal`). |
-| `type` | ✅ Yes | Network type. Supported values: `flat`, `vlan`, `local`. |
-| `bridge` | ⚠️ Required if `type != local` | OVS bridge to attach this network to (e.g. `br-ex`). Must be omitted or ignored for `local` networks. |
-| `subnet` | ❌ Optional | Subnet definition for this network. See [subnet parameters](#provider-network-subnet-parameters) below. |
+| `name` |  Yes | Logical name of the provider network (e.g. `public`, `internal`). |
+| `type` |  Yes | Network type. Supported values: `flat`, `vlan`, `local`. |
+| `bridge` |  Required if `type != local` | OVS bridge to attach this network to (e.g. `br-ex`). Must be omitted or ignored for `local` networks. |
+| `subnet` |  Optional | Subnet definition for this network. See [subnet parameters](#provider-network-subnet-parameters) below. |
 
 #### Provider network subnet parameters
 
@@ -162,6 +162,8 @@ When `subnet` is defined, the following keys are supported:
 | `is_external` | Optional | Mark this network as external (used for floating IPs). Default: `no`. |
 | `attach_external_router` | Optional | Automatically attach this subnet to the external router. Default: `no`. |
 
+> If `is_external: yes` and `attach_external_router: yes`, DeployStack automatically configures the internal router's external gateway to this network, making the floating IP addresses immediately operational.
+
 **Example — minimal flat network (no subnet):**
 
 ```yaml
@@ -175,15 +177,15 @@ provider_networks:
 
 ```yaml
 provider_networks:
-  - name: public
-    bridge: br-ex
+  - name: test-network
+    bridge: br-eth2
     type: flat
     subnet:
-      cidr: 192.168.1.0/24
-      gateway: 192.168.1.1
+      cidr: 192.168.10.0/24
+      gateway: 192.168.10.1
       range:
-        start: 192.168.1.200
-        end: 192.168.1.250
+        start: 192.168.10.200
+        end: 192.168.10.250
       dns:
         - 1.1.1.1
         - 8.8.8.8
@@ -211,22 +213,24 @@ provider_networks:
 
 ```yaml
 provider_networks:
-  - name: public
-    bridge: br-ex
+  - name: test-network
+    bridge: br-eth2
     type: flat
     subnet:
-      cidr: 192.168.1.0/24
-      gateway: 192.168.1.1
+      cidr: 192.168.10.0/24
+      gateway: 192.168.10.1
       range:
-        start: 192.168.1.200
-        end: 192.168.1.250
+        start: 192.168.10.200
+        end: 192.168.10.250
       dns:
         - 1.1.1.1
+        - 8.8.8.8
+      allow_dhcp: yes
       is_external: yes
       attach_external_router: yes
 
   - name: test
-    bridge: br-ens38
+    bridge: br-enp0s9
     type: flat
     subnet:
       cidr: 192.168.175.0/24
@@ -250,8 +254,6 @@ provider_networks:
       allow_dhcp: true
 ```
 
-> ⚠️ **Current limitation:** DeployStack currently supports only one external provider bridge (`br-ex`) and one optional internal provider bridge (`br-internal`). Additional entries defined in `provider_networks` are parsed and validated, but only the first external bridge will be created automatically. Full multi-bridge support is planned for a future release.
-
 > **Note:** If the OVS driver is used with `tenant_network.TYPE: vxlan`, DeployStack creates the standard OpenStack bridges `br-int`, `br-tun`, and `br-ex`. The optional `br-internal` bridge is not created because VXLAN tenant networks do not require a dedicated internal flat-network bridge.
 
 ### `neutron.bridges` — Additional OVS bridges
@@ -268,8 +270,10 @@ Defines extra OVS bridges to create during deployment, beyond the default `br-ex
 ```yaml
 neutron:
   bridges:
-    - name: br-test
-      port: enp0s8
+    - name: br-eth2
+      port: eth2
+    - name: br-enp0s9
+      port: enp0s9
 ```
 
 > **Note:** The default OVS bridges (`br-int`, `br-tun`, `br-internal`) are automatically created and managed by Neutron (OVS agent or OVN) and must NOT be listed under `neutron.bridges`.
@@ -317,6 +321,53 @@ public_network:
   PUBLIC_SUBNET_GATEWAY: "192.168.1.1"
   PUBLIC_SUBNET_DNS_SERVERS: 
   - 8.8.8.8
+```
+
+---
+
+### `default_security_group` — Rules for the default security group
+
+**`defaults.remote_ip_prefix`** — Source CIDR applied to all rules. `0.0.0.0/0` allows access from any IP.
+
+**`services`** — List of predefined services with their rules:
+
+| Service | Port | Protocol | Default |
+|---|---|---|---|
+| `ssh` | 22 | TCP | enabled |
+| `icmp` | — | ICMP | enabled |
+| `http` | 80 | TCP | disabled |
+| `https` | 443 | TCP | disabled |
+
+Setting `enabled: true` on a service automatically creates the corresponding ingress rule in the security group. Services with `enabled: false` are ignored but can be enabled by modifying the configuration before deployment.
+
+> Only SSH and ICMP are enabled by default for security reasons. HTTP and HTTPS are included as a reference for web scenarios, but must be explicitly enabled.
+
+**Example:**
+
+```yaml
+default_security_group:
+    defaults:
+      remote_ip_prefix: "0.0.0.0/0"
+
+    services:
+      ssh:
+        enabled: true
+        port: 22
+        protocol: tcp
+
+      icmp:
+        protocol: icmp
+        enabled: true
+
+      http:
+        enabled: false
+        port: 80
+        protocol: tcp
+
+      https:
+        enabled: false
+        port: 443
+        protocol: tcp
 ```
 
 ---
