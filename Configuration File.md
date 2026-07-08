@@ -55,7 +55,7 @@ passwords:
   DATABASE_PASSWORD: "MyDBSecret"
   DEMO_PASSWORD: "MyDemoSecret"
 ```
-d
+
 ---
 
 ## `network`
