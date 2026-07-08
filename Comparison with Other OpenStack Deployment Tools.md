@@ -118,4 +118,4 @@ The trade-off is transparency: DeployStack achieves its "works immediately" goal
 
 ---
 
-*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/DeployStack).*
+*For issues or contributions, visit the [project repository](https://github.com/St3vSoft/DeployStack).*

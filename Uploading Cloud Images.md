@@ -83,4 +83,4 @@ At this point:
 > ⚠️ Note: If you specify the `--keep` or `--output-dir` arguments, the image file will be downloaded to the given directory and preserved after the upload, instead of being deleted from the temporary location.
 
 
-*For issues or contributions, visit the [project repository](https://github.com/Sorecchione07435/DeployStack).*
+*For issues or contributions, visit the [project repository](https://github.com/St3vSoft/DeployStack).*
