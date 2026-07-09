@@ -385,10 +385,14 @@ Block storage configuration for the Cinder service. Uses LVM as the backend.
 
 | Key | Default | Description |
 |---|---|---|
-| `PHYSICAL_VOLUME` | — | Path to a real physical volume to use as LVM backend (e.g. `/dev/sdb`). Leave empty to use a loopback file instead. |
+| `VOLUME_GROUP` | `cinder-volumes` | Name of the LVM volume group |
+| `TARGET_IP_ADDRESS` | — | IP address of the iSCSI target (defaults to `network.HOST_IP` if empty) |
+| `VOLUME_CLEAR` | `zero` | Volume clearing strategy: `zero`, `shred`, `none` |
+| `VOLUME_CLEAR_SIZE` | `1` | Amount of data to clear in MB (`0` = entire volume) |
+| `PHYSICAL_VOLUME` | — | Path to a real block device (e.g. `/dev/sdb`). Leave empty to use loopback. |
 | `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Loopback device path. Used only if `PHYSICAL_VOLUME` is not set. |
 | `CINDER_VOLUME_LVM_IMAGE_FILE_PATH` | `/var/lib/cinder/cinder-volumes.img` | Path of the loopback image file on disk. |
-| `CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the LVM image in GB. Ignored if a physical volume is specified. |
+| `CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the loopback image in GB. Ignored if `PHYSICAL_VOLUME` is set. |
 
 **Example (loopback):**
 
@@ -398,7 +402,12 @@ cinder:
     PHYSICAL_VOLUME: ""
     CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH: "/dev/loop0"
     CINDER_VOLUME_LVM_IMAGE_FILE_PATH: "/var/lib/cinder/cinder-volumes.img"
-    CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB: "20"
+    CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB: "20" 
+
+    TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
+    VOLUME_CLEAR: zero
+    VOLUME_CLEAR_SIZE: 1
+    VOLUME_GROUP: cinder-volumes
 ```
 
 **Example (physical volume):**
@@ -407,6 +416,11 @@ cinder:
 cinder:
   lvm:
     PHYSICAL_VOLUME: "/dev/sdb"
+
+    TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
+    VOLUME_CLEAR: zero
+    VOLUME_CLEAR_SIZE: 1
+    VOLUME_GROUP: cinder-volumes
 ```
 
 ---
