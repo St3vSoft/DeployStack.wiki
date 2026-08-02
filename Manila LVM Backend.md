@@ -111,20 +111,20 @@ sudo mount -t cifs //SHARE_EXPORT_IP/share_name /mnt/manila-share \
 
 For automatic mounting at boot, store the credentials in a dedicated file instead of inline in `/etc/fstab`:
 
-1. Create the credentials file in `/etc/manila-share-creds` with the following content, replacing the values with your actual host's Samba credentials:
+**1**. Create the credentials file in `/etc/manila-share-creds` with the following content, replacing the values with your actual host's Samba credentials:
 
 ```ini
 username=samba-user
 password=MySecretPassword!
 ```
 
-2. Save and close the file, then restrict its permissions so only root can read it:
+**2**. Save and close the file, then restrict its permissions so only root can read it:
 
 ```bash
 sudo chmod 600 /etc/manila-share-creds
 ```
 
-3. Add the corresponding entry to `/etc/fstab`:
+**3**. Add the corresponding entry to `/etc/fstab`:
 
 ```
 //SHARE_EXPORT_IP/share_name  /mnt/manila-share  cifs  credentials=/etc/manila-share-creds,vers=3.0,_netdev  0  0
