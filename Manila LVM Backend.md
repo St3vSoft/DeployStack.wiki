@@ -139,7 +139,7 @@ sudo chmod 600 /etc/manila-share-creds
 ## Known issue: LVM Loopback snapshots on Ubuntu Resolute
 
 > [!WARNING]
-> **A Sparse File Limitation in Loopback**
+> **Loopback-backed LVM `direct_io` limitation**
 >
 > On **Ubuntu Resolute**, creating a share from an LVM snapshot may fail due to a kernel-level limitation affecting `direct_io` on LVM devices backed by a loopback interface. When Manila's LVM driver attempts a direct I/O operation against one of these devices, the underlying kernel rejects or mishandles the request, causing the snapshot-to-share operation to fail.
 >
