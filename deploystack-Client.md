@@ -41,7 +41,7 @@ deploystack deploy [options]
 | `--neutron-driver {ovs,ovn}` | `ovs` | Network driver to use for Neutron. |
 | `--os-release <release-openstack>` | `caracal` | OpenStack release to install. |
 | `--os-management-interface <iface>` | — | Overrides the management network interface used by OpenStack services (e.g., `eth0`, `ens18`). |
-| `--os-management-gateway <ip>` | — | Overrides the management gateway used by OpenStack services (must be a valid IP). |
+| `--os-management-gateway <ip>` | — | Overrides the management gateway used by OpenStack services. |
 | `--generate-only` | — | Generates only the precompiled configuration file, without starting the deployment. |
 
 > [!IMPORTANT]
@@ -52,8 +52,8 @@ deploystack deploy [options]
 | Argument | Default | Description |
 |-----------|----------|-------------|
 | `--install-cinder {yes,no}` | `yes` | Installs the Cinder service (Block Storage). |
-| `--cinder-physical-volume <device>` | — | Physical volume to use for Cinder (e.g., `/dev/sdb`). Used only if `--install-cinder yes`. |
-| `--cinder-lvm-image-size-in-gb <size>` | `5` | Size of the LVM image for Cinder in GB. Used only if `--install-cinder yes`. |
+| `--cinder-physical-volume <device>` | — | Physical volume to use for Cinder (e.g., `/dev/sdb`). |
+| `--cinder-lvm-image-size-in-gb <size>` | `5` | Size of the LVM image for Cinder in GB. |
 
 #### Manila Options
 
@@ -82,11 +82,29 @@ Later start the deployment using the generated file:
 deploystack deploy --config-file openstack-config-xxxx.yaml
 ```
 
+### Manila Examples
+
 All-in-one deployment with Manila enabled on LVM backend and CIFS protocol:
 
 ```bash
 deploystack deploy --allinone --install-manila yes --manila-backend lvm --manila-share-protocols cifs --manila-lvm-physical-volume /dev/sdc
 ```
+
+All-in-one deployment with Manila enabled on DHSS Generic backend and CIFS protocol:
+
+```bash
+deploystack deploy --allinone --install-manila yes --manila-backend generic --manila-share-protocols nfs cifs --generate-only
+```
+
+> [!NOTE]
+> Protocols are space-separated (e.g. `nfs cifs`) — **not** comma-separated.
+>
+> **Here is a practical example:**
+> ```bash
+> deploystack deploy --allinone --install-manila yes --manila-backend lvm --manila-share-protocols nfs cifs --manila-lvm-physical-volume /dev/sdc
+> ```
+
+
 
 ---
 
