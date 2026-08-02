@@ -318,7 +318,7 @@ Shared Filesystems (Manila) configuration.
 | Key | Values | Description |
 |---|---|---|
 | `BACKEND` | `generic`, `lvm` | Manila backend to use. `generic` creates share servers using Nova service instances (more complex, multi-node); `lvm` exports shares directly from the storage node using LVM (simple, single-node). |
-| `SHARE_PROTOCOLS` | e.g. `NFS`, `CIFS` | List of supported share protocols. |
+| `SHARE_PROTOCOLS` | e.g. `NFS`, `CIFS` | List of enabled supported share protocols. |
 | `SHARE_HELPERS` | — | List mapping each share protocol to its Manila helper class (e.g. `NFSHelper`, `NASHelper` for CIFS). |
 
 ### `manila.backends.generic`
