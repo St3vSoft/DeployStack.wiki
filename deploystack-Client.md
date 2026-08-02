@@ -44,6 +44,9 @@ deploystack deploy [options]
 | `--os-management-gateway <ip>` | — | Overrides the management gateway used by OpenStack services (must be a valid IP). |
 | `--generate-only` | — | Generates only the precompiled configuration file, without starting the deployment. |
 
+> [!IMPORTANT]
+> When overriding `--os-management-interface`, DeployStack can no longer reliably auto-discover the correct gateway for that interface — a host has only one default gateway, and it isn't necessarily tied to the interface you specify. In that case, pass `--os-management-gateway` explicitly.
+
 #### Cinder Options
 
 | Argument | Default | Description |
