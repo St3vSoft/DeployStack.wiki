@@ -483,6 +483,10 @@ manila:
       level: rw
       type: ip
 ```
+
+> [!WARNING]
+> Unlike the LVM backend's `default_share_type` example, the generic backend requires `driver_handles_share_servers: yes` in `extra_specs` — this tells Manila that the backend itself is responsible for creating and managing share server instances, which is exactly what the generic driver does.
+
 ---
 
 ## `cinder`
