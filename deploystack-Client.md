@@ -31,29 +31,57 @@ deploystack deploy [options]
 
 ### Arguments
 
+#### General Options
+
 | Argument | Default | Description |
-|----------|---------|-------------|
-| `--allinone` | — | Generate an automatic configuration on the system and automatically start the deployment. |
-| `--config-file <config-file-path>` | — | Start deployment from an existing configuration file. |
-| `--install-cinder {yes,no}` | `yes` | Install the Cinder (Block Storage) service if set to `yes`. |
-| `--install-horizon {yes,no}` | `yes` | Install Horizon (Dashboard) if set to `yes`. |
-| `--lvm-image-size-in-gb <size-in-gigabytes>` | `5` | LVM image size for Cinder. |
+|----------|----------|-------------|
+| `--allinone` | — | Automatically generates a configuration on the system and starts the deployment immediately. *(mutually exclusive with `--config-file`)* |
+| `--config-file <path-to-file>` | — | Starts the deployment from an existing configuration file. *(mutually exclusive with `--allinone`)* |
+| `--install-horizon {yes,no}` | `yes` | Installs the Horizon service (Dashboard). |
 | `--neutron-driver {ovs,ovn}` | `ovs` | Network driver to use for Neutron. |
-| `--os-release <openstack-release>` | `caracal` | The OpenStack release to install for deployment. |
-| `--generate-only` | — | Generate the configuration automatically without starting the deployment. |
+| `--os-release <release-openstack>` | `caracal` | OpenStack release to install. |
+| `--os-management-interface <iface>` | — | Overrides the management network interface used by OpenStack services (e.g., `eth0`, `ens18`). |
+| `--os-management-gateway <ip>` | — | Overrides the management gateway used by OpenStack services (must be a valid IP). |
+| `--generate-only` | — | Generates only the precompiled configuration file, without starting the deployment. |
+
+#### Cinder Options
+
+| Argument | Default | Description |
+|-----------|----------|-------------|
+| `--install-cinder {yes,no}` | `yes` | Installs the Cinder service (Block Storage). |
+| `--cinder-physical-volume <device>` | — | Physical volume to use for Cinder (e.g., `/dev/sdb`). Used only if `--install-cinder yes`. |
+| `--cinder-lvm-image-size-in-gb <size>` | `5` | Size of the LVM image for Cinder in GB. Used only if `--install-cinder yes`. |
+
+#### Manila Options
+
+| Argument | Default | Description |
+|-----------|-----------|------------|
+| `--install-manila {yes,no}` | `no` | Installs the Manila (Shared Filesystems) service. |
+| `--manila-backend {generic,lvm}` | `lvm` | Backend used by Manila to manage shares. |
+| `--manila-share-protocols {nfs,cifs} [...]` | `nfs` | One or more sharing protocols supported by Manila. |
+| `--manila-lvm-physical-volume <device>` | — | Physical volume to use for Manila LVM (e.g., `/dev/sdc`). *(mutually exclusive with `--manila-lvm-image-size-in-gb`)* |
+| `--manila-lvm-image-size-in-gb <size>` | `5` | Size of the Manila LVM image in GB. *(mutually exclusive with `--manila-lvm-physical-volume`)* |
+
+> **Note:** `--config-file` and `--allinone` are mutually exclusive, and one of them is **mandatory**.
 
 ### Examples
 
-Generate a pre-compiled configuration file without deploying:
+Generate a precompiled configuration file without starting the deployment:
 
 ```bash
 deploystack deploy --allinone --generate-only
 ```
 
-Then start the deployment using the generated file:
+Later start the deployment using the generated file:
 
 ```bash
 deploystack deploy --config-file openstack-config-xxxx.yaml
+```
+
+All-in-one deployment with Manila enabled on LVM backend and CIFS protocol:
+
+```bash
+deploystack deploy --allinone --install-manila yes --manila-backend lvm --manila-share-protocols cifs --manila-lvm-physical-volume /dev/sdc
 ```
 
 ---

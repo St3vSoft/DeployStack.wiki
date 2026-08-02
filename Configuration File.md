@@ -26,6 +26,7 @@ deploystack deploy --config-file <path>
 - [network](#network)
 - [neutron](#neutron)
   - [Open vSwitch bridge architecture](#open-vswitch-bridge-architecture)
+- [manila](#manila)
 - [cinder](#cinder)
 - [compute](#compute)
 - [optional_services](#optional_services)
@@ -60,16 +61,16 @@ passwords:
 
 ## `network`
 
-Host network configuration. These values are automatically populated when using `--allinone`, as the tool auto-detects the active network interface.
+Host network configuration. These values are automatically populated when using `--allinone`, as the tool auto-detects the active network interface (unless overridden with `--os-management-interface` / `--os-management-gateway`).
 
 | Key | Description |
 |---|---|
 | `HOST_IP` | IP address of the host machine (e.g. `192.168.1.100`). |
 | `HOST_IP_NETMASK` | Netmask of the host network (e.g. `255.255.255.0`). |
 | `HOST_IP_CIDR` | Host IP in CIDR notation (e.g. `192.168.1.100/24`). |
-| `HOST_IP_GATEWAY` | The host's IP address gateway  (e.g. `192.168.1.1`)|
+| `HOST_IP_GATEWAY` | The host's IP address gateway (e.g. `192.168.1.1`). |
 | `HOST_DNS_SERVERS` | The host's DNS server(s) (e.g. `8.8.8.8`). |
-| `HOST_MGMT_INTERFACE` | Name of the host’s management network interface (e.g., `ens33`, `eth0`). |
+| `HOST_MGMT_INTERFACE` | Name of the host's management network interface (e.g., `ens33`, `eth0`). |
 
 **Example:**
 
@@ -80,14 +81,13 @@ network:
   HOST_IP_CIDR: "192.168.1.100/24"
   HOST_IP_GATEWAY: "192.168.1.1"
   HOST_DNS_SERVERS:
-  - 8.8.8.8
-  - 8.8.4.4
-
+    - 8.8.8.8
+    - 8.8.4.4
   HOST_MGMT_INTERFACE: "eth0"
 ```
 
-> ⚠️ **Warning:**  
-> If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `OVS_PUBLIC_BRIDGE_INTERFACE`, a dual-NIC setup will be automatically configured.
+> [!WARNING]
+> If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC setup will be automatically configured.
 
 ---
 
@@ -108,8 +108,8 @@ Used only when `DRIVER` is set to `ovs`.
 | `CREATE_BRIDGES` | `yes` | Automatically create OVS bridges during deployment. |
 | `PUBLIC_BRIDGE_INTERFACE` | — | Physical network interface to attach to the public bridge (auto-detected with `--allinone`). |
 | `PUBLIC_BRIDGE` | `br-ex` | Name of the OVS bridge for the external/public network. |
-| `INTERNAL_BRIDGE` | `br-internal` | Name of the OVS bridge for the internal flat tenant network. Not used with OVN. |
 | `TUNNEL_BRIDGE` | `br-tun` | Name of the OVS bridge used for tunnel-based tenant networks (VXLAN/GRE). Required when using tunneling; not used for flat or VLAN networks. |
+| `TENANT_BRIDGE` | `br-tenant` | Name of the OVS bridge for the internal flat tenant network. Only used with the OVS driver — OVN manages tenant bridging on its own. |
 
 ### `neutron.ovn` — OVN-specific settings
 
@@ -132,7 +132,7 @@ Common to both OVS and OVN.
 
 | Key | Default | Description |
 |---|---|---|
-| `TYPE` | `geneve` | Tenant network type. OVN supports `geneve`, `vxlan`, `flat` ; OVS supports `vxlan`, `vlan`, `flat`. |
+| `TYPE` | `geneve` | Tenant network type. OVN supports `geneve`, `vxlan`; OVS supports `flat`, `vlan`, `vxlan`. |
 | `VNI_RANGE` | `1:65536` | Range of VNI (Virtual Network Identifier) values. |
 
 ### `neutron.provider_networks` — Provider networks
@@ -141,10 +141,10 @@ Defines the physical network mappings for Neutron. Each entry represents a provi
 
 | Key | Required | Description |
 |---|---|---|
-| `name` |  Yes | Logical name of the provider network (e.g. `public`, `internal`). |
-| `type` |  Yes | Network type. Supported values: `flat`, `vlan`, `local`. |
-| `bridge` |  Required if `type != local` | OVS bridge to attach this network to (e.g. `br-eth2`). Must be omitted or ignored for `local` networks. |
-| `subnet` |  Optional | Subnet definition for this network. See [subnet parameters](#provider-network-subnet-parameters) below. |
+| `name` | Yes | Logical name of the provider network (e.g. `public`, `internal`). |
+| `type` | Yes | Network type. Supported values: `flat`, `vlan`, `local`. |
+| `bridge` | Required if `type != local` | OVS bridge to attach this network to (e.g. `br-eth2`). Must be omitted or ignored for `local` networks. |
+| `subnet` | Optional | Subnet definition for this network. See [subnet parameters](#provider-network-subnet-parameters) below. |
 
 #### Provider network subnet parameters
 
@@ -161,6 +161,7 @@ When `subnet` is defined, the following keys are supported:
 | `is_external` | Optional | Mark this network as external (used for floating IPs). Default: `no`. |
 | `attach_external_router` | Optional | Automatically attach this subnet to the external router. Default: `no`. |
 
+> [!NOTE]
 > If `is_external: yes` and `attach_external_router: yes`, DeployStack automatically configures the internal router's external gateway to this network, making the floating IP addresses immediately operational.
 
 **Example — minimal flat network (no subnet):**
@@ -207,102 +208,27 @@ provider_networks:
         end: 192.168.99.100
       allow_dhcp: true
 ```
-
-**Example — multiple provider networks:**
-
-```yaml
-provider_networks:
-  - name: test-network
-    bridge: br-eth2
-    type: flat
-    subnet:
-      cidr: 192.168.10.0/24
-      gateway: 192.168.10.1
-      range:
-        start: 192.168.10.200
-        end: 192.168.10.250
-      dns:
-        - 1.1.1.1
-        - 8.8.8.8
-      allow_dhcp: yes
-      is_external: yes
-      attach_external_router: yes
-
-  - name: test
-    bridge: br-enp0s9
-    type: flat
-    subnet:
-      cidr: 192.168.175.0/24
-      gateway: 192.168.175.2
-      range:
-        start: 192.168.175.20
-        end: 192.168.175.200
-      dns:
-        - 1.1.1.1
-      is_external: yes
-      attach_external_router: yes
-
-  - name: isolated
-    type: local
-    subnet:
-      cidr: 192.168.99.0/24
-      gateway: 192.168.99.1
-      range:
-        start: 192.168.99.10
-        end: 192.168.99.100
-      allow_dhcp: true
-```
-
-> **ℹ️ Note:** Provider networks mapped to the default bridges (`br-ex` and `br-internal`) must not include a `subnet` section. These networks are configured automatically by DeployStack using the values defined under `public_network: PUBLIC_SUBNET_*` and `tenant_network:`. Adding a `subnet` block here will be ignored or may cause conflicts.
-
-> **ℹ️ Note:** Each provider network supports a single subnet. This reflects standard OpenStack networking practice — a provider network maps to a physical segment (flat or VLAN), which typically corresponds to a single address space.
-
-> **ℹ️ Note:** If the OVS driver is used with `tenant_network.TYPE: vxlan`, DeployStack creates the standard OpenStack bridges `br-int`, `br-tun`, and `br-ex`. The optional `br-internal` bridge is not created because VXLAN tenant networks do not require a dedicated internal flat-network bridge.
-
-### `neutron.bridges` — Additional OVS bridges
-
-Defines extra OVS bridges to create during deployment, beyond the default (`br-ex`, `br-int`, `br-internal`, `br-tun`) . Useful when you have multiple provider networks mapped to different physical interfaces.
-
-| Key | Required | Description |
-|---|---|---|
-| `name` |  Yes | Name of the OVS bridge to create (e.g. `br-test`). |
-| `port` |  Yes | Physical network interface to attach to this bridge (e.g. `ens38`). |
-
-**Example:**
-
-```yaml
-neutron:
-  bridges:
-    - name: br-eth2
-      port: eth2
-    - name: br-enp0s9
-      port: enp0s9
-```
-
-> **Note:** The default OVS bridges (`br-int`, `br-tun`, `br-internal`) are automatically created and managed by Neutron (OVS agent or OVN) and must NOT be listed under `neutron.bridges`.
-
-> The public/external bridge (`br-ex` or `neutron.ovs.PUBLIC_BRIDGE` / `neutron.ovn.OVN_PUBLIC_BRIDGE`) is handled separately and should not be included here.
-
-> Only custom provider bridges (e.g. `br-test`, `br-storage`, etc.) must be defined in this section.
-
-> ⚠️ **Warning:** Each bridge listed here will have its port's IP configuration migrated to the bridge itself. Make sure the specified interface is not the management interface (`HOST_MGMT_INTERFACE`), or you risk losing network connectivity to the host.
+> [!NOTE]  
+> - Provider networks mapped to the default bridges (`br-ex` and `br-tenant`) must not include a `subnet` section — these are configured automatically via `neutron.public_network` and `neutron.tenant_network`; adding one here will be ignored or may cause conflicts.
+> - Each provider network supports a single subnet, matching standard OpenStack practice where a provider network maps to one physical segment (flat or VLAN).
+> - If the OVS driver is used with `tenant_network.TYPE: vxlan`, DeployStack creates the standard bridges `br-int`, `br-tun`, and `br-ex`. The optional `TENANT_BRIDGE` (`br-tenant`) is skipped, since VXLAN tenant networks don't need a dedicated internal flat-network bridge.
 
 ### Open vSwitch Bridge Architecture
 
 When using the **OVS** Neutron driver, DeployStack may create several Open vSwitch bridges depending on the selected tenant network type:
 
-| Bridge        | Purpose                                                                                                           |
-| ------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `br-int`      | OpenStack integration bridge. Connects virtual machine ports, routers, DHCP agents, and other Neutron components. |
-| `br-tun`      | Tunnel bridge used for VXLAN and GRE tenant networks.                                                             |
-| `br-ex`       | External/provider network bridge used for floating IPs and external connectivity.                                 |
-| `br-internal` | Optional provider bridge for internal flat networks.                                                              |
+| Bridge | Purpose |
+|---|---|
+| `br-int` | OpenStack integration bridge. Connects virtual machine ports, routers, DHCP agents, and other Neutron components. |
+| `br-tun` | Tunnel bridge used for VXLAN and GRE tenant networks. |
+| `br-ex` | External/provider network bridge used for floating IPs and external connectivity. |
+| `br-tenant` | Optional provider bridge for internal flat networks. |
 
 > **Note:** `br-int` is the standard OpenStack integration bridge and is always required when using the OVS driver.
 
-> **Note:** When `tenant_network.TYPE` is set to `vxlan`, DeployStack does not create the optional `br-internal` bridge. VXLAN tenant traffic is handled through the standard OpenStack OVS architecture using `br-int` and `br-tun`, making an additional internal flat-network bridge unnecessary.
+> **Note:** When `tenant_network.TYPE` is set to `vxlan`, DeployStack does not create the optional `br-tenant` bridge. VXLAN tenant traffic is handled through the standard OpenStack OVS architecture using `br-int` and `br-tun`, making an additional internal flat-network bridge unnecessary.
 
-### `neutron.public_network` - External provider network settings
+### `neutron.public_network` — External provider network settings
 
 Defines the external provider network that Neutron will use to allocate floating IPs. This must match your actual physical network.
 
@@ -322,8 +248,8 @@ public_network:
   PUBLIC_SUBNET_RANGE_START: "192.168.1.200"
   PUBLIC_SUBNET_RANGE_END: "192.168.1.250"
   PUBLIC_SUBNET_GATEWAY: "192.168.1.1"
-  PUBLIC_SUBNET_DNS_SERVERS: 
-  - 8.8.8.8
+  PUBLIC_SUBNET_DNS_SERVERS:
+    - 8.8.8.8
 ```
 
 ---
@@ -349,29 +275,216 @@ Setting `enabled: true` on a service automatically creates the corresponding ing
 
 ```yaml
 default_security_group:
-    defaults:
-      remote_ip_prefix: "0.0.0.0/0"
+  defaults:
+    remote_ip_prefix: "0.0.0.0/0"
 
-    services:
-      ssh:
-        enabled: true
-        port: 22
-        protocol: tcp
+  services:
+    ssh:
+      enabled: true
+      port: 22
+      protocol: tcp
 
-      icmp:
-        protocol: icmp
-        enabled: true
+    icmp:
+      protocol: icmp
+      enabled: true
 
-      http:
-        enabled: false
-        port: 80
-        protocol: tcp
+    http:
+      enabled: false
+      port: 80
+      protocol: tcp
 
-      https:
-        enabled: false
-        port: 443
-        protocol: tcp
+    https:
+      enabled: false
+      port: 443
+      protocol: tcp
+
+  #rules:
+  #  - direction: ingress
+  #    protocol: tcp
+  #    port_range: [8080, 8080]
+  #    remote_ip_prefix: "0.0.0.0/0"
 ```
+
+---
+
+## `manila`
+
+Shared Filesystems (Manila) configuration.
+
+> [!NOTE]
+> **Note:** Manila is only deployed if `optional_services.INSTALL_MANILA` is set to `yes`.
+
+| Key | Values | Description |
+|---|---|---|
+| `BACKEND` | `generic`, `lvm` | Manila backend to use. `generic` creates share servers using Nova service instances (more complex, multi-node); `lvm` exports shares directly from the storage node using LVM (simple, single-node). |
+| `SHARE_PROTOCOLS` | e.g. `NFS`, `CIFS` | List of supported share protocols. |
+| `SHARE_HELPERS` | — | List mapping each share protocol to its Manila helper class (e.g. `NFSHelper`, `NASHelper` for CIFS). |
+
+### `manila.backends.generic`
+
+Used only when `BACKEND` is set to `generic`.
+
+| Key | Description |
+|---|---|
+| `BACKEND_NAME` | Identifier for this backend. |
+| `SERVICE_IMAGE_NAME` | Name of the Glance image used to spin up Manila service instances. |
+| `INTERFACE_DRIVER` | Network interface driver for service instances (e.g. `manila.network.linux.interface.OVSInterfaceDriver`). |
+| `CONNECT_SHARE_SERVER_TO_TENANT_NETWORK` | Whether to attach the share server directly to the tenant network (`yes`/`no`). |
+| `service_networks` | List of Neutron networks used for Manila service instances (`name` + `neutron_network`). |
+| `SERVICE_INSTANCE_FLAVOR` | Nova flavor used for Manila service instances: `NAME`, `ID`, `RAM`, `VCPUS`, `DISK`. |
+
+### `manila.backends.lvm`
+
+Used only when `BACKEND` is set to `lvm`.
+
+| Key | Description |
+|---|---|
+| `BACKEND_NAME` | Identifier for this backend. |
+| `SHARE_DRIVER` | Manila share driver class (`manila.share.drivers.lvm.LVMShareDriver`). |
+| `SHARE_EXPORT_IP` | Private IP address used to export shares (e.g. NFS/CIFS mount address). |
+| `samba.SAMBA_SERVER_USER` | Username for the Samba server (used for CIFS shares). |
+| `samba.SAMBA_SERVER_USER_PASSWORD` | Password for the Samba server user. |
+| `storage.SHARE_VOLUME_GROUP` | Name of the LVM volume group used for Manila shares. |
+| `storage.PHYSICAL_VOLUME` | Path to a real block device to use as LVM backend (e.g. `/dev/sdc`). If set, loopback settings below are ignored. |
+| `storage.MANILA_LVM_IMAGE_FILE_PATH` | Path of the loopback image file on disk (used only if `PHYSICAL_VOLUME` is not set). |
+| `storage.MANILA_LVM_IMAGE_SIZE_IN_GB` | Size of the loopback image in GB. |
+| `storage.MANILA_LVM_LOOP_PATH` | Loopback device path. |
+
+### `manila.share_types`
+
+Share types to create automatically during the deployment.
+
+| Key | Description |
+|---|---|
+| `name` | Name of the share type. |
+| `is_public` | Whether the share type is publicly visible (`yes`/`no`). |
+| `extra_specs` | List of extra specs, e.g. `driver_handles_share_servers`, `snapshot_support`, `create_share_from_snapshot_support`, `revert_to_snapshot_support`, `mount_snapshot_support`. |
+
+### `manila.shares`
+
+Shares to create automatically during the deployment.
+
+| Key | Description |
+|---|---|
+| `name` | Name of the share. |
+| `share_type` | Share type to use (must match an entry in `share_types`). |
+| `share_protocol` | Protocol of the share (e.g. `NFS`, `CIFS`). |
+| `share_size` | Size of the share in GB. |
+| `is_public` | Whether the share is publicly visible (`yes`/`no`). |
+| `share_network` | Name of the Manila service network to use. (**Only with the Generic backend**) |
+| `access_rules` | List of access rules: `type` (e.g. `ip`), `access` (e.g. CIDR), `level` (`rw`/`ro`). |
+
+**Example (LVM backend, single-node):**
+
+```yaml
+manila:
+  BACKEND: "lvm"
+  SHARE_PROTOCOLS:
+    - NFS
+  SHARE_HELPERS:
+    - NFS:
+        name: "manila.share.drivers.helpers.NFSHelper"
+
+  backends:
+    lvm:
+      BACKEND_NAME: "lvm"
+      SHARE_DRIVER: "manila.share.drivers.lvm.LVMShareDriver"
+      SHARE_EXPORT_IP: "172.20.10.10"
+
+      storage:
+        SHARE_VOLUME_GROUP: "manila-volumes"
+        PHYSICAL_VOLUME: ""
+        MANILA_LVM_IMAGE_FILE_PATH: "/var/lib/manila/manila-volumes.img"
+        MANILA_LVM_IMAGE_SIZE_IN_GB: "10"
+        MANILA_LVM_LOOP_PATH: "/dev/loop0"
+
+  share_types:
+    - name: "default_share_type"
+      is_public: yes
+      extra_specs:
+        - driver_handles_share_servers: no
+
+  shares:
+    - name: default_share
+      share_type: default_share_type
+      share_protocol: NFS
+      share_size: 1
+      is_public: no
+      access_rules:
+        - type: "ip"
+          access: "10.0.0.0/24"
+          level: "rw"
+```
+
+**Example (Generic backend, multi-node DHSS):**
+
+```yaml
+manila:
+  BACKEND: generic
+  SHARE_PROTOCOLS:
+  - NFS
+  SHARE_HELPERS:
+  - NFS:
+      name: manila.share.drivers.helpers.NFSHelper
+  backends:
+    generic:
+      BACKEND_NAME: generic
+      SERVICE_IMAGE_NAME: manila-service-image
+      INTERFACE_DRIVER: manila.network.linux.interface.OVSInterfaceDriver
+      CONNECT_SHARE_SERVER_TO_TENANT_NETWORK: 'yes'
+      service_networks:
+      - name: manila_internal_service_network
+        neutron_network: internal
+      - name: manila_public_service_network
+        neutron_network: public
+      SERVICE_INSTANCE_FLAVOR:
+        NAME: manila-service-flavor
+        ID: 10
+        RAM: 1024
+        VCPUS: 1
+        DISK: 10
+  share_types:
+  - name: default_share_type
+    is_public: 'yes'
+    extra_specs:
+    - driver_handles_share_servers: 'yes'
+  shares:
+  - name: default_nfs_internal_share
+    share_protocol: NFS
+    share_size: 1
+    share_type: default_share_type
+    is_public: 'no'
+    share_network: manila_internal_service_network
+    access_rules:
+    - access: 10.0.0.0/24
+      level: rw
+      type: ip
+    - access: 192.168.1.0/24
+      level: rw
+      type: ip
+    - access: 10.254.0.0/28
+      level: rw
+      type: ip
+  - name: default_nfs_public_share
+    share_protocol: NFS
+    share_size: 1
+    share_type: default_share_type
+    is_public: 'no'
+    share_network: manila_public_service_network
+    access_rules:
+    - access: 10.0.0.0/24
+      level: rw
+      type: ip
+    - access: 192.168.1.0/24
+      level: rw
+      type: ip
+    - access: 10.254.0.0/28
+      level: rw
+      type: ip
+```
+
+> [!WARNING]
+> Negative potential consequences of an action.
 
 ---
 
@@ -379,20 +492,26 @@ default_security_group:
 
 Block storage configuration for the Cinder service. Uses LVM as the backend.
 
+> [!NOTE]
 > **Note:** Cinder is only deployed if `optional_services.INSTALL_CINDER` is set to `yes`.
 
 ### `cinder.lvm`
 
 | Key | Default | Description |
 |---|---|---|
-| `VOLUME_GROUP` | `cinder-volumes` | Name of the LVM volume group |
-| `TARGET_IP_ADDRESS` | — | IP address of the iSCSI target (defaults to `network.HOST_IP` if empty) |
-| `VOLUME_CLEAR` | `zero` | Volume clearing strategy: `zero`, `shred`, `none` |
-| `VOLUME_CLEAR_SIZE` | `1` | Amount of data to clear in MB (`0` = entire volume) |
-| `PHYSICAL_VOLUME` | — | Path to a real block device (e.g. `/dev/sdb`). Leave empty to use loopback. |
-| `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Loopback device path. Used only if `PHYSICAL_VOLUME` is not set. |
+| `VOLUME_GROUP` | `cinder-volumes` | Name of the LVM volume group. |
+| `PHYSICAL_VOLUME` | — | Path to a real block device to use as LVM backend (e.g. `/dev/sdb`). If set, the loopback settings below are ignored. |
+| `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Loopback device path (used only if `PHYSICAL_VOLUME` is not set). |
 | `CINDER_VOLUME_LVM_IMAGE_FILE_PATH` | `/var/lib/cinder/cinder-volumes.img` | Path of the loopback image file on disk. |
-| `CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the loopback image in GB. Ignored if `PHYSICAL_VOLUME` is set. |
+| `CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the loopback image in GB. |
+
+### `cinder`
+
+| Key | Default | Description |
+|---|---|---|
+| `TARGET_IP_ADDRESS` | — | IP address of the iSCSI target (defaults to `network.HOST_IP` if empty). |
+| `VOLUME_CLEAR` | `zero` | Volume clearing strategy: `zero`, `shred`, `none`. |
+| `VOLUME_CLEAR_SIZE` | `1` | Amount of data to clear in MB (`0` = entire volume). |
 
 **Example (loopback):**
 
@@ -402,12 +521,12 @@ cinder:
     PHYSICAL_VOLUME: ""
     CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH: "/dev/loop0"
     CINDER_VOLUME_LVM_IMAGE_FILE_PATH: "/var/lib/cinder/cinder-volumes.img"
-    CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB: "20" 
-
-    TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
-    VOLUME_CLEAR: zero
-    VOLUME_CLEAR_SIZE: 1
+    CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB: "20"
     VOLUME_GROUP: cinder-volumes
+
+  TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
+  VOLUME_CLEAR: zero
+  VOLUME_CLEAR_SIZE: 1
 ```
 
 **Example (physical volume):**
@@ -416,11 +535,11 @@ cinder:
 cinder:
   lvm:
     PHYSICAL_VOLUME: "/dev/sdb"
-
-    TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
-    VOLUME_CLEAR: zero
-    VOLUME_CLEAR_SIZE: 1
     VOLUME_GROUP: cinder-volumes
+
+  TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
+  VOLUME_CLEAR: zero
+  VOLUME_CLEAR_SIZE: 1
 ```
 
 ---
@@ -444,7 +563,8 @@ Controls which optional OpenStack services are installed.
 
 | Key | Default | Description |
 |---|---|---|
-| `INSTALL_CINDER` | `no` | Install the Cinder block storage service. |
+| `INSTALL_CINDER` | `yes` | Install the Cinder block storage service. |
+| `INSTALL_MANILA` | `no` | Install the Manila shared filesystems service. |
 | `INSTALL_HORIZON` | `yes` | Install the Horizon web dashboard. |
 
 > **Coming soon:** Heat (Orchestration), Octavia (Load Balancer), Barbican (Key Manager).
