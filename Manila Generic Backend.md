@@ -1,6 +1,6 @@
 # Manila Generic Backend
 
-This page describes how the **generic backend** for Manila works in DeployStack — a more complex, multi-node-capable setup where share servers run as dedicated Nova service instances, rather than being exported directly from the storage host as with the [LVM backend](.Manila%20LVM%20Backend.md#manila-lvm-backend).
+This page describes how the **generic backend** for Manila works in DeployStack — a more complex, multi-node-capable setup where share servers run as dedicated Nova service instances, rather than being exported directly from the storage host as with the [LVM backend](.Manila%20LVM%20Backend.md#Manila-LVM-Backend).
 
 ---
 
