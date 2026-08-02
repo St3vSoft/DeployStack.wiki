@@ -1,3 +1,5 @@
+# Manila LVM Backend
+
 This page describes how the **LVM backend** for Manila works in DeployStack — a simple, single-node file-share setup that doesn't require spinning up Nova service instances (unlike the `generic` backend).
 
 ---
