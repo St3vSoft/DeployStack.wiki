@@ -224,9 +224,9 @@ When using the **OVS** Neutron driver, DeployStack may create several Open vSwit
 | `br-ex` | External/provider network bridge used for floating IPs and external connectivity. |
 | `br-tenant` | Optional provider bridge for internal flat networks. |
 
-> **Note:** `br-int` is the standard OpenStack integration bridge and is always required when using the OVS driver.
-
-> **Note:** When `tenant_network.TYPE` is set to `vxlan`, DeployStack does not create the optional `br-tenant` bridge. VXLAN tenant traffic is handled through the standard OpenStack OVS architecture using `br-int` and `br-tun`, making an additional internal flat-network bridge unnecessary.
+> [!NOTE]
+> - `br-int` is the standard OpenStack integration bridge and is always required when using the OVS driver.
+> - When `tenant_network.TYPE` is set to `vxlan`, DeployStack does not create the optional `br-tenant` bridge. VXLAN tenant traffic is handled through the standard OpenStack OVS architecture using `br-int` and `br-tun`, making an additional internal flat-network bridge unnecessary.
 
 ### `neutron.public_network` — External provider network settings
 
@@ -269,6 +269,7 @@ public_network:
 
 Setting `enabled: true` on a service automatically creates the corresponding ingress rule in the security group. Services with `enabled: false` are ignored but can be enabled by modifying the configuration before deployment.
 
+> [!TIP]
 > Only SSH and ICMP are enabled by default for security reasons. HTTP and HTTPS are included as a reference for web scenarios, but must be explicitly enabled.
 
 **Example:**
@@ -482,10 +483,6 @@ manila:
       level: rw
       type: ip
 ```
-
-> [!WARNING]
-> Negative potential consequences of an action.
-
 ---
 
 ## `cinder`
@@ -567,6 +564,7 @@ Controls which optional OpenStack services are installed.
 | `INSTALL_MANILA` | `no` | Install the Manila shared filesystems service. |
 | `INSTALL_HORIZON` | `yes` | Install the Horizon web dashboard. |
 
+> [!TIP]
 > **Coming soon:** Heat (Orchestration), Octavia (Load Balancer), Barbican (Key Manager).
 
 ---

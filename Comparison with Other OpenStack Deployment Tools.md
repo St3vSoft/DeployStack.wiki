@@ -104,7 +104,9 @@ DeployStack was born out of the gap between tools like Devstack (too dirty, deve
 | Production-grade | ❌ | ⚠️ | ✅ | ✅ | ✅ | ❌ | ⚠️ |
 | Actively maintained | ✅ | ❌ | ❌ | ✅ | ✅ | ⚠️ | ✅ |
 
-> ⚠️ = partial support or requires additional manual steps
+> [!TIP]
+> **Legend:**
+> ⚠️ = Partial support or requires additional manual steps
 > ❌ = No native support
 > ✅ = Natively supported
 

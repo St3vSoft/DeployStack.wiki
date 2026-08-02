@@ -12,7 +12,8 @@ deploystack launch --name <instance-name>
 
 To see the syntax of the `launch` command, review [DeployStack — CLI Reference - launch](deploystack-Client#launch)
 
-> ℹ️ Remember to always authenticate your shell with `source admin-openrc.sh` or `source demo-openrc.sh` before using the `launch` command as it relies on the system shell.
+> [!NOTE]
+> Remember to always authenticate your shell with `source admin-openrc.sh` or `source demo-openrc.sh` before using the `launch` command as it relies on the system shell.
 
 ---
 
@@ -40,7 +41,8 @@ The `--password` argument sets the administrator password on the instance via **
 | CirrOS | ❌ | Unsupported — password configuration is skipped automatically |
 | Unknown (missing metadata) | ❌ | Skipped automatically for safety |
 
-> ⚠️ **Note:** If the image is missing `os_type` or `os_distro` or  `os_admin_user`  metadata, password configuration is skipped automatically even if `--password` is provided.
+> [!NOTE]
+> If the image is missing `os_type` or `os_distro` or  `os_admin_user`  metadata, password configuration is skipped automatically even if `--password` is provided.
 
 ---
 
@@ -48,7 +50,8 @@ The `--password` argument sets the administrator password on the instance via **
 
 A floating IP is **automatically allocated and attached** to every instance launched with this command. No manual steps are required.
 
-> ⚠️ **Note**: If an instance is launched on a network other than the internal/private tenant network (e.g., a public/provider network), floating IP allocation will be skipped. The instance already has a directly routable IP, and assigning a floating IP is unnecessary and may be restricted for security reasons.
+> [!WARNING]
+> If an instance is launched on a network other than the internal/private tenant network (e.g., a public/provider network), floating IP allocation will be skipped. The instance already has a directly routable IP, and assigning a floating IP is unnecessary and may be restricted for security reasons.
 
 ---
 
@@ -56,7 +59,8 @@ A floating IP is **automatically allocated and attached** to every instance laun
 
 The `--timeout` argument sets the maximum time (in seconds) to wait for the instance to become active.
 
-> ℹ️ **Note:** Large or resource-intensive images may take longer to boot on the first launch because the disk image must be copied from Glance to the compute node. Subsequent launches are usually faster due to caching of the image.
+> [!NOTE]
+> Large or resource-intensive images may take longer to boot on the first launch because the disk image must be copied from Glance to the compute node. Subsequent launches are usually faster due to caching of the image.
 
 Example:
 
@@ -134,7 +138,8 @@ deploystack launch --name my-linux-vm --image ubuntu --password MySecret123
 deploystack launch --name my-win-vm --image windows-server-2022 --password MySecret123
 ```
 
-> ⚠️ After launching a Windows instance, make sure a security group rule allows inbound TCP port **3389** (RDP) from your IP.
+> [!NOTE]
+> After launching a Windows instance, make sure a security group rule allows inbound TCP port **3389** (RDP) from your IP.
 
 ### Launch with a specific flavor and existing keypair
 

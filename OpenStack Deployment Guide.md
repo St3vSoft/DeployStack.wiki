@@ -10,7 +10,7 @@ This guide walks you through deploying OpenStack using **DeployStack**. There ar
 
 Before starting the deployment, make sure your system uses **ifupdown** for network interface management instead of **Netplan**.
 
-> **Note:**
+> [!NOTE]
 >
 > * On Debian 12/13, `ifupdown` is already integrated; skip removal or installation steps.
 > * On Ubuntu-based distributions, removing Netplan may be possible on some releases, but it is generally safer to **disable it temporarily** rather than uninstalling it completely.
@@ -32,6 +32,7 @@ sudo systemctl enable networking
 
 At this point, `ifupdown` is ready to configure the main network.
 
+> [!NOTE]
 > **Why?** Netplan is not suitable for the networking model used by OpenStack Neutron. DeployStack uses `ifupdown` for OVS bridge configuration, as Netplan may interfere with it.
 
 ---
@@ -52,9 +53,10 @@ iface <interface-name> inet static
     dns-nameservers <dns-servers> # Example: 8.8.8.8, 1.1.1.1
 ```
 
-> ⚠️ **Note:** This configuration assumes Ethernet interfaces. For other types of interfaces, adapt the configuration to match your environment.
-
-> **Tip:** To have `ifupdown` read and configure interfaces from the `/etc/network/interfaces.d/` directory, include the following line in your main `/etc/network/interfaces`  file:
+> [!WARNING]
+> - This configuration assumes Ethernet interfaces. For other types of interfaces, adapt the configuration to match your environment.
+>
+> - To have `ifupdown` read and configure interfaces from the `/etc/network/interfaces.d/` directory, include the following line in your main `/etc/network/interfaces`  file:
 > ```text
 > source /etc/network/interfaces.d/*
 > ```
@@ -76,7 +78,8 @@ Restart the networking service to apply changes:
 sudo systemctl restart networking
 ```
 
-> **Tip:** If the networking service fails to restart, repeat the flush for each interface or reboot the system to ensure all network settings are applied.
+> [!TIP]
+> If the networking service fails to restart, repeat the flush for each interface or reboot the system to ensure all network settings are applied.
 
 ---
 
@@ -90,7 +93,8 @@ The simplest option. The tool auto-detects your network interface, generates a c
 deploystack deploy --allinone
 ```
 
-> ⚠️ **Note:** Automatic configuration file generation may not always be accurate. If your system has multiple network interfaces, it is recommended to use `--generate-only` first to review the generated configuration. Verify that `neutron.ovs.PUBLIC_BRIDGE_INTERFACE` or `neutron.ovn.OVN_PUBLIC_BRIDGE_INTERFACE` points to the correct interface, otherwise instances may lack internet access.
+> [!WARNING]
+>  Automatic configuration file generation may not always be accurate. If your system has multiple network interfaces, it is recommended to use `--generate-only` first to review the generated configuration. Verify that `neutron.ovs.PUBLIC_BRIDGE_INTERFACE` or `neutron.ovn.OVN_PUBLIC_BRIDGE_INTERFACE` points to the correct interface, otherwise instances may lack internet access.
 
 ---
 
@@ -128,7 +132,8 @@ deploystack generate-config ~/openstack-config.yaml
 deploystack deploy --config-file ~/openstack-config.yaml
 ```
 
-> ⚠️ **Virtualized environments:** If running DeployStack inside VMware, VirtualBox, or KVM, ensure `provider_networks` uses `type: flat`. VLAN networks require a switch configured with 802.1Q trunk ports.
+> [!WARNING]
+>  **Virtualized environments:** If running DeployStack inside VMware, VirtualBox, or KVM, ensure `provider_networks` uses `type: flat`. VLAN networks require a switch configured with 802.1Q trunk ports.
 
 ---
 
@@ -152,7 +157,8 @@ Credentials Scripts: /root/admin-openrc.sh and /root/demo-openrc.sh
 
 * **Horizon Dashboard:** `http://<HOST_IP>/dashboard`
 
-> **Note (Debian):** On Debian, Horizon is available at `http://<IP_ADDRESS>/horizon` due to issues with changing the virtual host.
+> [!NOTE]
+> On Debian, Horizon is available at `http://<IP_ADDRESS>/horizon` due to issues with changing the virtual host.
 
 * **Keystone API:** `http://<HOST_IP>:5000/`
 
@@ -177,7 +183,8 @@ Generate a token:
 openstack token issue
 ```
 
-> **Note:** Ensure firewall allows HTTP access on port `80` (Horizon) and `5000` (Keystone).
+> [!NOTE]
+> Ensure firewall allows HTTP access on port `80` (Horizon) and `5000` (Keystone).
 
 ### Network Configuration Backup
 

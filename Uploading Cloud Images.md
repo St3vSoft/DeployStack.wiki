@@ -12,7 +12,8 @@ deploystack image upload --os <os-distro-name> --version <os-distro-version> [--
 
 To see the syntax of the `image upload` command, review [DeployStack — CLI Reference - image upload](deploystack-Client#image-upload)
 
-> ℹ️ Remember to always authenticate your shell with `source admin-openrc.sh` or `source demo-openrc.sh` before using the `image upload` command as it relies on the system shell.
+> [!NOTE]
+> Remember to always authenticate your shell with `source admin-openrc.sh` or `source demo-openrc.sh` before using the `image upload` command as it relies on the system shell.
 
 ---
 
@@ -28,7 +29,8 @@ The `image upload` command currently supports the following Linux distributions 
 | **CentOS Stream** | 6, 7, 8, 9, 10                            | `https://cloud.centos.org/centos/{version}/{arch}/images/CentOS-Stream-{version}-GenericCloud.qcow2`                                                                                             | Fully supported; legacy CentOS versions use alternative URLs |
 | **openSUSE**      | —                                         | Images no longer available for download                                                                                                                                                                             | -                                                  |
 
-> ℹ️ The `{arch}` placeholder in the URL **must match the `--arch` argument** you specify (e.g., `x86_64`, `aarch64`). It is **not automatically detected** from your system.
+> [!NOTE]
+> The `{arch}` placeholder in the URL **must match the `--arch` argument** you specify (e.g., `x86_64`, `aarch64`). It is **not automatically detected** from your system.
 
 ## Examples
 
@@ -38,7 +40,8 @@ Upload Ubuntu 22.04 for amd64:
 deploystack image upload --os ubuntu --version jammy --arch amd64
 ```
 
-> Note: For Ubuntu distros, you should not write the version name like `22.04` but the Release codename like (`jammy`, `focal`, `noble`, etc...)
+> [!NOTE]
+> For Ubuntu distros, you should not write the version name like `22.04` but the Release codename like (`jammy`, `focal`, `noble`, etc...)
 
 Upload Debian 12 for amd64:
 
@@ -72,7 +75,8 @@ At this point:
 * You can launch instances with the uploaded image using the [launch](Instance-Launching-Guide) command.
 * DeployStack automatically adds the necessary metadata for the image, so the `launch` command will work without additional configuration.
 
-> 💡 Tip: Verify the uploaded image in Glance by running:
+> [!TIP]
+> Verify the uploaded image in Glance by running:
 >
 > ```bash
 > openstack image list
@@ -80,7 +84,8 @@ At this point:
 >
 > The new image should appear with status `active`.
 
-> ⚠️ Note: If you specify the `--keep` or `--output-dir` arguments, the image file will be downloaded to the given directory and preserved after the upload, instead of being deleted from the temporary location.
+> [!NOTE]
+> If you specify the `--keep` or `--output-dir` arguments, the image file will be downloaded to the given directory and preserved after the upload, instead of being deleted from the temporary location.
 
 
 *For issues or contributions, visit the [project repository](https://github.com/St3vSoft/DeployStack).*

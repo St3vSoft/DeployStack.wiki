@@ -62,7 +62,8 @@ deploystack deploy [options]
 | `--manila-lvm-physical-volume <device>` | — | Physical volume to use for Manila LVM (e.g., `/dev/sdc`). *(mutually exclusive with `--manila-lvm-image-size-in-gb`)* |
 | `--manila-lvm-image-size-in-gb <size>` | `5` | Size of the Manila LVM image in GB. *(mutually exclusive with `--manila-lvm-physical-volume`)* |
 
-> **Note:** `--config-file` and `--allinone` are mutually exclusive, and one of them is **mandatory**.
+> [!NOTE]
+> `--config-file` and `--allinone` are mutually exclusive, and one of them is **mandatory**.
 
 ### Examples
 
@@ -173,7 +174,8 @@ Upload with a custom name and shared visibility:
 deploystack image upload --os ubuntu --version noble --image-name "Ubuntu Noble" --visibility shared
 ```
 
-> **Note:** If `--image-name` is not provided, DeployStack generates a name based on OS, version, and architecture.
+> [!NOTE]
+> If `--image-name` is not provided, DeployStack generates a name based on OS, version, and architecture.
 
 ---
 
@@ -203,7 +205,8 @@ Remove an image named `ubuntu-jammy-amd64`:
 deploystack image remove ubuntu-jammy-amd64
 ```
 
-> **Warning:** This operation permanently deletes the image from OpenStack. Ensure no running instances rely on this image.
+> [!WARNING]
+> This operation permanently deletes the image from OpenStack. Ensure no running instances rely on this image.
 
 ---
 
@@ -319,8 +322,8 @@ Remove a volume named `test-volume`:
 deploystack volume remove --volume test-volume
 ```
 
-> ⚠️ **Warning**: This operation permanently deletes the volume from OpenStack.
-> Ensure no running instances are attached to this volume before proceeding.
+> [!WARNING]
+> This operation permanently deletes the volume from OpenStack, ensure no running instances are attached to this volume before proceeding.
 
 ---
 
@@ -349,7 +352,7 @@ Reset a volume state named `test-volume`:
 deploystack volume reset --volume test-volume
 ```
 
-> ⚠️ **WARNING**:
+> [!WARNING]
 > Use `--force` only in special recovery scenarios, for example when an instance has already been deleted but the volume still has ghost attachments and remains marked as `in-use`.
 >
 > Never use `--force` if the volume is actively attached to a running instance, as this may cause data corruption or inconsistent states.
