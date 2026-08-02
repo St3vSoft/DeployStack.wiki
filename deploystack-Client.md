@@ -45,7 +45,7 @@ deploystack deploy [options]
 | `--generate-only` | — | Generates only the precompiled configuration file, without starting the deployment. |
 
 > [!IMPORTANT]
-> When overriding `--os-management-interface`, DeployStack can no longer reliably auto-discover the correct gateway for that interface — a host has only one default gateway, and it isn't necessarily tied to the interface you specify. In that case, pass `--os-management-gateway` explicitly.
+> When you override `--os-management-interface`, DeployStack can no longer reliably and automatically detect the correct gateway for that interface: a host has only one default gateway, which is not necessarily tied to the specified interface. In that case, you must explicitly pass `--os-management-gateway` in a dual-NIC configuration.
 
 #### Cinder Options
 
