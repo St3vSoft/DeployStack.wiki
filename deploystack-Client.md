@@ -106,7 +106,8 @@ deploystack generate-config FILE_PATH
 deploystack generate-config ~/openstack-config.yaml
 ```
 
-> **Note:** `deploy --allinone --generate-only` creates a **pre-compiled** configuration file for the current system, while `generate-config` creates an **empty** file that you must compile manually.
+> [!NOTE]
+> `deploy --allinone --generate-only` creates a **pre-compiled** configuration file for the current system, while `generate-config` creates an **empty** file that you must compile manually.
 
 ---
 
