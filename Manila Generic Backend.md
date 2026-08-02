@@ -18,7 +18,7 @@ Manila API ──> Nova (boots service instance from SERVICE_IMAGE_NAME) ──>
 ```
 
 > [!NOTE]
-> Because each share server is a full Nova instance, the generic backend has meaningfully higher resource and complexity overhead than the LVM backend. It's the right choice when share servers need to be isolated per-tenant or per-network, or when you're deploying across multiple compute nodes; for a simple single-node lab, the [LVM backend](#manila-lvm-backend) is usually simpler to operate.
+> Because each share server is a full Nova instance, the generic backend has meaningfully higher resource and complexity overhead than the LVM backend. It's the right choice when share servers need to be isolated per-tenant or per-network, or when you're deploying across multiple compute nodes; for a simple single-node lab, the [LVM backend](Manila-LVM-Backend#Manila-LVM-Backend) is usually simpler to operate.
 
 ---
 
@@ -65,7 +65,7 @@ Unlike the LVM backend, the generic backend exposes two distinct access paths de
 
 ### Mounting
 
-Mounting works the same way described in the [LVM backend page](#manila-lvm-backend) — install `nfs-common`/`nfs-utils` or `cifs-utils` depending on your distro, then mount using the appropriate IP from the table above in place of `SHARE_EXPORT_IP`.
+Mounting works the same way described in the [LVM backend](Manila-LVM-Backend#Manila-LVM-Backend) — install `nfs-common`/`nfs-utils` or `cifs-utils` depending on your distro, then mount using the appropriate IP from the table above in place of `SHARE_EXPORT_IP`.
 
 > [!NOTE]
 > For **CIFS** shares on the generic backend, authentication is simplified: specify the `root` user with no password.
