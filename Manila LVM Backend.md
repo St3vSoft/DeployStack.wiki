@@ -56,7 +56,7 @@ For CIFS shares, the LVM backend uses Samba, configured under `manila.backends.l
 
 ## Accessing shares from an instance
 
-Once a share has been created and its access rules allow the instance's IP (see `access_rules` in the [main configuration reference](Configuration-File#manilabackendsgeneric)), you can mount it from within the instance.
+Once a share has been created and its access rules allow the instance's IP (see `access_rules` in the [main configuration reference](Configuration-File#manila)), you can mount it from within the instance.
 
 ### 1. Install the required client packages
 
