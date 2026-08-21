@@ -18,9 +18,7 @@ With the LVM backend, Manila exports shares directly from the storage node itsel
 
 This keeps share traffic isolated from the public/provider network and from other tenant traffic, while still being reachable from any instance connected to the internal router.
 
-```
-Instance ──> internal router ──> br-shares subnet ──> SHARE_EXPORT_IP (NFS:2049 / CIFS:445)
-```
+![alt text](image-4.png)
 
 > [!IMPORTANT]
 > Since the network is internal-only, `SHARE_EXPORT_IP` is not reachable from outside the deployment (e.g. from the public network) unless explicitly routed — this is by design, to keep share access scoped to tenant instances.
