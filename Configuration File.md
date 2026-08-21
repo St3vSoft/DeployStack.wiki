@@ -71,6 +71,7 @@ Host network configuration. These values are automatically populated when using 
 | `HOST_IP_GATEWAY` | The host's IP address gateway (e.g. `192.168.1.1`). |
 | `HOST_DNS_SERVERS` | The host's DNS server(s) (e.g. `8.8.8.8`). |
 | `HOST_MGMT_INTERFACE` | Name of the host's management network interface (e.g., `ens33`, `eth0`). |
+| `HOST_DOMAIN` | Domain name assigned to the host (e.g. `openstack.cloud`). |
 
 **Example:**
 
@@ -84,7 +85,12 @@ network:
     - 8.8.8.8
     - 8.8.4.4
   HOST_MGMT_INTERFACE: "eth0"
+
+  HOST_DOMAIN: "openstack.cloud"
 ```
+
+> [!INFO]
+> The domain name assigned in `network.HOST_DOMAIN` will be the one that can be used to access OpenStack services and the Horizon Dashboard conveniently without using the management network IP address.
 
 > [!WARNING]
 > If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC setup will be automatically configured.
@@ -227,6 +233,34 @@ When using the **OVS** Neutron driver, DeployStack may create several Open vSwit
 > [!NOTE]
 > - `br-int` is the standard OpenStack integration bridge and is always required when using the OVS driver.
 > - When `tenant_network.TYPE` is set to `vxlan`, DeployStack does not create the optional `br-tenant` bridge. VXLAN tenant traffic is handled through the standard OpenStack OVS architecture using `br-int` and `br-tun`, making an additional internal flat-network bridge unnecessary.
+
+### `neutron.bridges` — Additional OVS bridges
+
+Defines extra OVS bridges to create during deployment, beyond the default (`br-ex`, `br-int`, `br-tenant`, `br-tun`) . Useful when you have multiple provider networks mapped to different physical interfaces.
+
+| Key | Required | Description |
+|---|---|---|
+| `name` |  Yes | Name of the OVS bridge to create (e.g. `br-test`). |
+| `port` |  Yes | Physical network interface to attach to this bridge (e.g. `ens38`). |
+
+**Example:**
+
+```yaml
+neutron:
+  bridges:
+    - name: br-eth2
+      port: eth2
+    - name: br-enp0s9
+      port: enp0s9
+```
+
+> [!WARNING]
+> * **Mandatory Exclusions:** Do NOT include internal bridges managed automatically by Neutron/OVN (`br-int`, `br-tun`, `br-tenant`), nor the public/external bridge (`br-ex` / `PUBLIC_BRIDGE`), which is handled separately.
+> * **What to Include:** Define only custom provider bridges here (e.g., `br-test`, `br-storage`).
+> * **Connectivity Risk:** Each listed bridge will have its underlying port's IP configuration migrated to the bridge itself. Ensure the specified interface is **not the management interface (`HOST_MGMT_INTERFACE`)**, or you risk losing network connectivity to the host.
+> 
+>
+
 
 ### `neutron.public_network` — External provider network settings
 
@@ -396,7 +430,6 @@ manila:
 
       storage:
         SHARE_VOLUME_GROUP: "manila-volumes"
-        PHYSICAL_VOLUME: ""
         MANILA_LVM_IMAGE_FILE_PATH: "/var/lib/manila/manila-volumes.img"
         MANILA_LVM_IMAGE_SIZE_IN_GB: "10"
         MANILA_LVM_LOOP_PATH: "/dev/loop0"
@@ -522,7 +555,6 @@ Block storage configuration for the Cinder service. Uses LVM as the backend.
 ```yaml
 cinder:
   lvm:
-    PHYSICAL_VOLUME: ""
     CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH: "/dev/loop0"
     CINDER_VOLUME_LVM_IMAGE_FILE_PATH: "/var/lib/cinder/cinder-volumes.img"
     CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB: "20"
