@@ -104,8 +104,6 @@ deploystack deploy --allinone --install-manila yes --manila-backend generic --ma
 > deploystack deploy --allinone --install-manila yes --manila-backend lvm --manila-share-protocols nfs cifs --manila-lvm-physical-volume /dev/sdc
 > ```
 
-
-
 ---
 
 ## `generate-config`

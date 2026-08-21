@@ -89,7 +89,7 @@ network:
   HOST_DOMAIN: "openstack.cloud"
 ```
 
-> [!INFO]
+> [!TIP]
 > The domain name assigned in `network.HOST_DOMAIN` will be the one that can be used to access OpenStack services and the Horizon Dashboard conveniently without using the management network IP address.
 
 > [!WARNING]
