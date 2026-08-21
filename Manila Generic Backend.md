@@ -13,9 +13,7 @@ With the generic backend, Manila doesn't export shares from the control/storage 
 3. If `CONNECT_SHARE_SERVER_TO_TENANT_NETWORK` is set to `yes`, the share server is connected directly to the tenant network requesting the share, rather than routing through a separate service network path.
 4. Once running, the service instance itself becomes the NFS/CIFS endpoint that tenant instances mount against — unlike the LVM backend, there is no single fixed `SHARE_EXPORT_IP`; each share server instance gets its own address on the network it's attached to.
 
-```
-Manila API ──> Nova (boots service instance from SERVICE_IMAGE_NAME) ──> service instance (NFS/CIFS server) ──> tenant instance
-```
+![alt text](image-5.png)
 
 > [!NOTE]
 > Because each share server is a full Nova instance, the generic backend has meaningfully higher resource and complexity overhead than the LVM backend. It's the right choice when share servers need to be isolated per-tenant or per-network, or when you're deploying across multiple compute nodes; for a simple single-node lab, the [LVM backend](Manila-LVM-Backend#Manila-LVM-Backend) is usually simpler to operate.
