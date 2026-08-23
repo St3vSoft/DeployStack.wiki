@@ -85,7 +85,6 @@ network:
     - 8.8.8.8
     - 8.8.4.4
   HOST_MGMT_INTERFACE: "eth0"
-
   HOST_DOMAIN: "openstack.cloud"
 ```
 
@@ -332,12 +331,6 @@ default_security_group:
       enabled: false
       port: 443
       protocol: tcp
-
-  #rules:
-  #  - direction: ingress
-  #    protocol: tcp
-  #    port_range: [8080, 8080]
-  #    remote_ip_prefix: "0.0.0.0/0"
 ```
 
 ---
@@ -378,7 +371,7 @@ Used only when `BACKEND` is set to `lvm`.
 | `BACKEND_NAME` | Identifier for this backend. |
 | `SHARE_DRIVER` | Manila share driver class (`manila.share.drivers.lvm.LVMShareDriver`). |
 | `SHARE_EXPORT_IP` | Private IP address used to export shares (e.g. NFS/CIFS mount address). |
-| `samba.SAMBA_SERVER_USER` | Username for the Samba server (used for CIFS shares). |
+| `samba.SAMBA_SERVER_USER` | Username for the Samba server (_used for CIFS shares_). |
 | `samba.SAMBA_SERVER_USER_PASSWORD` | Password for the Samba server user. |
 | `storage.SHARE_VOLUME_GROUP` | Name of the LVM volume group used for Manila shares. |
 | `storage.PHYSICAL_VOLUME` | Path to a real block device to use as LVM backend (e.g. `/dev/sdc`). If set, loopback settings below are ignored. |
@@ -407,35 +400,35 @@ Shares to create automatically during the deployment.
 | `share_protocol` | Protocol of the share (e.g. `NFS`, `CIFS`). |
 | `share_size` | Size of the share in GB. |
 | `is_public` | Whether the share is publicly visible (`yes`/`no`). |
-| `share_network` | Name of the Manila service network to use. (**Only with the Generic backend**) |
+| `share_network` | Name of the Manila service network to use. (_Required only for backends with DHSS enabled (e.g. Generic backend). Omit for LVM._) |
 | `access_rules` | List of access rules: `type` (e.g. `ip`), `access` (e.g. CIDR), `level` (`rw`/`ro`). |
 
 **Example (LVM backend, single-node):**
 
 ```yaml
 manila:
-  BACKEND: "lvm"
-  CREATE_SHARES: 'yes'
+  BACKEND: lvm
+  CREATE_SHARES: yes
   SHARE_PROTOCOLS:
     - NFS
   SHARE_HELPERS:
     - NFS:
-        name: "manila.share.drivers.helpers.NFSHelper"
+        name: manila.share.drivers.helpers.NFSHelper
 
   backends:
     lvm:
-      BACKEND_NAME: "lvm"
-      SHARE_DRIVER: "manila.share.drivers.lvm.LVMShareDriver"
-      SHARE_EXPORT_IP: "172.20.10.10"
+      BACKEND_NAME: lvm
+      SHARE_DRIVER: manila.share.drivers.lvm.LVMShareDriver
+      SHARE_EXPORT_IP: 172.20.10.10
 
       storage:
-        SHARE_VOLUME_GROUP: "manila-volumes"
-        MANILA_LVM_IMAGE_FILE_PATH: "/var/lib/manila/manila-volumes.img"
-        MANILA_LVM_IMAGE_SIZE_IN_GB: "10"
-        MANILA_LVM_LOOP_PATH: "/dev/loop0"
+        SHARE_VOLUME_GROUP: manila-volumes
+        MANILA_LVM_IMAGE_FILE_PATH: /var/lib/manila/manila-volumes.img
+        MANILA_LVM_IMAGE_SIZE_IN_GB: 10
+        MANILA_LVM_LOOP_PATH: /dev/loop0
 
   share_types:
-    - name: "default_share_type"
+    - name: default_share_type
       is_public: yes
       extra_specs:
         - driver_handles_share_servers: no
@@ -444,12 +437,72 @@ manila:
     - name: default_share
       share_type: default_share_type
       share_protocol: NFS
-      share_size: 1
-      is_public: no
+      share_size: 5
+      is_public: yes
       access_rules:
-        - type: "ip"
-          access: "10.0.0.0/24"
+        - access: 10.0.0.0/24
+          type: ip
+          level: rw
+```
+
+**Example (LVM backend, single-node) with CIFS protocol:**
+
+```yaml
+manila:
+  BACKEND: lvm
+  CREATE_SHARES: yes
+  SHARE_PROTOCOLS:
+    - NFS
+    - CIFS
+  SHARE_HELPERS:
+    - NFS:
+        name: manila.share.drivers.helpers.NFSHelper
+    - CIFS:
+        name: manila.share.drivers.helpers.NASHelper
+
+  backends:
+    lvm:
+      BACKEND_NAME: lvm
+      SHARE_DRIVER: manila.share.drivers.lvm.LVMShareDriver
+      SHARE_EXPORT_IP: 172.20.10.10
+
+      samba:
+        SAMBA_SERVER_USER: samba-user
+        SAMBA_SERVER_USER_PASSWORD: MySambaSecret!
+
+      storage:
+        SHARE_VOLUME_GROUP: manila-volumes
+        MANILA_LVM_IMAGE_FILE_PATH: /var/lib/manila/manila-volumes.img
+        MANILA_LVM_IMAGE_SIZE_IN_GB: 10
+        MANILA_LVM_LOOP_PATH: /dev/loop0
+
+  share_types:
+    - name: default_share_type
+      is_public: yes
+      extra_specs:
+        - driver_handles_share_servers: no
+
+  shares:
+    - name: default_share
+      share_type: default_share_type
+      share_protocol: NFS
+      share_size: 5
+      is_public: yes
+      access_rules:
+        - access: 10.0.0.0/24
+          type: ip
+          level: rw
+
+    - name: default_cifs_share
+      share_type: default_share_type
+      share_protocol: CIFS
+      share_size: 5
+      is_public: yes
+      access_rules:
+        - access: samba-user
+          type: user
           level: "rw"
+
 ```
 
 **Example (Generic backend, multi-node DHSS):**
@@ -457,7 +510,7 @@ manila:
 ```yaml
 manila:
   BACKEND: generic
-  CREATE_SHARES: 'yes'
+  CREATE_SHARES: yes
   SHARE_PROTOCOLS:
   - NFS
   SHARE_HELPERS:
@@ -466,31 +519,37 @@ manila:
   backends:
     generic:
       BACKEND_NAME: generic
+
       SERVICE_IMAGE_NAME: manila-service-image
+
       INTERFACE_DRIVER: manila.network.linux.interface.OVSInterfaceDriver
-      CONNECT_SHARE_SERVER_TO_TENANT_NETWORK: 'yes'
+
+      CONNECT_SHARE_SERVER_TO_TENANT_NETWORK: yes
+
       service_networks:
       - name: manila_internal_service_network
         neutron_network: internal
       - name: manila_public_service_network
         neutron_network: public
+
       SERVICE_INSTANCE_FLAVOR:
         NAME: manila-service-flavor
         ID: 10
         RAM: 1024
         VCPUS: 1
         DISK: 10
+
   share_types:
   - name: default_share_type
-    is_public: 'yes'
+    is_public: yes
     extra_specs:
-    - driver_handles_share_servers: 'yes'
+    - driver_handles_share_servers: yes
   shares:
   - name: default_nfs_internal_share
     share_protocol: NFS
-    share_size: 1
+    share_size: 5
     share_type: default_share_type
-    is_public: 'no'
+    is_public: yes
     share_network: manila_internal_service_network
     access_rules:
     - access: 10.0.0.0/24
@@ -504,9 +563,9 @@ manila:
       type: ip
   - name: default_nfs_public_share
     share_protocol: NFS
-    share_size: 1
+    share_size: 5
     share_type: default_share_type
-    is_public: 'no'
+    is_public: yes
     share_network: manila_public_service_network
     access_rules:
     - access: 10.0.0.0/24
@@ -519,6 +578,120 @@ manila:
       level: rw
       type: ip
 ```
+
+**Example (Generic backend, multi-node DHSS) with CIFS protocol:**
+
+```yaml
+manila:
+  BACKEND: generic
+  CREATE_SHARES: yes
+  SHARE_PROTOCOLS:
+  - NFS
+  - CIFS
+  SHARE_HELPERS:
+  - NFS:
+      name: manila.share.drivers.helpers.NFSHelper
+  - CIFS:
+      name: manila.share.drivers.helpers.NASHelper
+  backends:
+    generic:
+      BACKEND_NAME: generic
+
+      SERVICE_IMAGE_NAME: manila-service-image
+
+      INTERFACE_DRIVER: manila.network.linux.interface.OVSInterfaceDriver
+
+      CONNECT_SHARE_SERVER_TO_TENANT_NETWORK: yes
+
+      service_networks:
+      - name: manila_internal_service_network
+        neutron_network: internal
+      - name: manila_public_service_network
+        neutron_network: public
+
+      SERVICE_INSTANCE_FLAVOR:
+        NAME: manila-service-flavor
+        ID: 10
+        RAM: 1024
+        VCPUS: 1
+        DISK: 10
+        
+  share_types:
+  - name: default_share_type
+    is_public: yes
+    extra_specs:
+    - driver_handles_share_servers: yes
+  shares:
+  - name: default_nfs_internal_share
+    share_protocol: NFS
+    share_size: 5
+    share_type: default_share_type
+    is_public: yes
+    share_network: manila_internal_service_network
+    access_rules:
+    - access: 10.0.0.0/24
+      level: rw
+      type: ip
+    - access: 192.168.1.0/24
+      level: rw
+      type: ip
+    - access: 10.254.0.0/28
+      level: rw
+      type: ip
+  - name: default_nfs_public_share
+    share_protocol: NFS
+    share_size: 5
+    share_type: default_share_type
+    is_public: yes
+    share_network: manila_public_service_network
+    access_rules:
+    - access: 10.0.0.0/24
+      level: rw
+      type: ip
+    - access: 192.168.1.0/24
+      level: rw
+      type: ip
+    - access: 10.254.0.0/28
+      level: rw
+      type: ip
+    - name: default_cifs_internal_share
+    share_protocol: CIFS
+    share_size: 5
+    share_type: default_share_type
+    is_public: yes
+    share_network: manila_internal_service_network
+    access_rules:
+    - access: 10.0.0.0/24
+      level: rw
+      type: ip
+    - access: 192.168.1.0/24
+      level: rw
+      type: ip
+    - access: 10.254.0.0/28
+      level: rw
+      type: ip
+  - name: default_cifs_public_share
+    share_protocol: CIFS
+    share_size: 5
+    share_type: default_share_type
+    is_public: yes
+    share_network: manila_public_service_network
+    access_rules:
+    - access: 10.0.0.0/24
+      level: rw
+      type: ip
+    - access: 192.168.1.0/24
+      level: rw
+      type: ip
+    - access: 10.254.0.0/28
+      level: rw
+      type: ip
+```
+
+> [!NOTE]
+> **CIFS Access Type Difference:**
+> 
+> Unlike the LVM backend—where CIFS shares require `type: user` authentication specifying only the target Samba username (passwords are not defined in `access_rules`)—the Generic driver (`NASHelper`) supports network-level control via **`type: ip`** rules for CIFS shares. You do not need to provide `user` access credentials in the `access_rules` definition for the Generic backend.
 
 > [!WARNING]
 > Unlike the LVM backend's `default_share_type` example, the generic backend requires `driver_handles_share_servers: yes` in `extra_specs` — this tells Manila that the backend itself is responsible for creating and managing share server instances, which is exactly what the generic driver does.

@@ -35,8 +35,8 @@ deploystack deploy [options]
 
 | Argument | Default | Description |
 |----------|----------|-------------|
-| `--allinone` | — | Automatically generates a configuration on the system and starts the deployment immediately. *(mutually exclusive with `--config-file`)* |
-| `--config-file <path-to-file>` | — | Starts the deployment from an existing configuration file. *(mutually exclusive with `--allinone`)* |
+| `--allinone`, `-aio`  | — | Automatically generates a configuration on the system and starts the deployment immediately. *(mutually exclusive with `--config-file`)* |
+| `--config-file <path-to-file>`, `-c <path-to-file>`  | — | Starts the deployment from an existing configuration file. *(mutually exclusive with `--allinone`)* |
 | `--install-horizon {yes,no}` | `yes` | Installs the Horizon service (Dashboard). |
 | `--neutron-driver {ovs,ovn}` | `ovs` | Network driver to use for Neutron. |
 | `--os-release <release-openstack>` | `caracal` | OpenStack release to install. |
@@ -66,7 +66,7 @@ deploystack deploy [options]
 | `--manila-lvm-image-size-in-gb <size>` | `5` | Size of the Manila LVM image in GB. *(mutually exclusive with `--manila-lvm-physical-volume`)* |
 
 > [!NOTE]
-> `--config-file` and `--allinone` are mutually exclusive, and one of them is **mandatory**.
+> `-c`, `--config-file` and `aio`, `--allinone` are mutually exclusive, and one of them is **mandatory**.
 
 ### Examples
 
