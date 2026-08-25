@@ -89,7 +89,7 @@ network:
 ```
 
 > [!TIP]
-> The domain name assigned in `network.HOST_DOMAIN` will be the one that can be used to access OpenStack services and the Horizon Dashboard conveniently without using the management network's IP address.
+> The domain name configured in `network.HOST_DOMAIN` can be used to access OpenStack services and the Horizon Dashboard without directly using the management network IP address. Make sure the hostname resolves to the OpenStack host's management IP address.
 
 > [!WARNING]
 > If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC setup will be automatically configured.
