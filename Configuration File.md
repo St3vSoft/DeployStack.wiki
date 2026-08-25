@@ -759,9 +759,9 @@ Block storage configuration for the Cinder service. Uses LVM as the backend.
 ```yaml
 cinder:
   lvm:
-    CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH: "/dev/loop0"
-    CINDER_VOLUME_LVM_IMAGE_FILE_PATH: "/var/lib/cinder/cinder-volumes.img"
-    CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB: "20"
+    CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH: /dev/loop0
+    CINDER_VOLUME_LVM_IMAGE_FILE_PATH: /var/lib/cinder/cinder-volumes.img
+    CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB: 20
     VOLUME_GROUP: cinder-volumes
 
   TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
@@ -774,7 +774,7 @@ cinder:
 ```yaml
 cinder:
   lvm:
-    PHYSICAL_VOLUME: "/dev/sdb"
+    PHYSICAL_VOLUME: /dev/sdb
     VOLUME_GROUP: cinder-volumes
 
   TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
@@ -789,14 +789,14 @@ cinder:
   ENABLE_CINDER_BACKUP: yes
 
   lvm:
-    PHYSICAL_VOLUME: "/dev/sdb"
+    PHYSICAL_VOLUME: /dev/sdb
     VOLUME_GROUP: cinder-volumes
 
   backup:
     DRIVER: posix
     drivers:
       posix:
-        BACKUP_PATH: "/var/lib/cinder/backups"
+        BACKUP_PATH: /var/lib/cinder/backups
     COMPRESSION_ALGORITHM: zlib
     BACKUP_WORKERS: 1
 
@@ -812,15 +812,15 @@ cinder:
   ENABLE_CINDER_BACKUP: yes
 
   lvm:
-    PHYSICAL_VOLUME: "/dev/sdb"
+    PHYSICAL_VOLUME: /dev/sdb
     VOLUME_GROUP: cinder-volumes
 
   backup:
     DRIVER: nfs
     drivers:
       nfs:
-        NFS_SHARE: "192.168.1.100:/export/cinder-backups"
-        MOUNT_POINT_BASE: "/var/lib/cinder/cinder/backup"
+        NFS_SHARE: 192.168.1.100:/export/cinder-backups
+        MOUNT_POINT_BASE: /var/lib/cinder/cinder/backup
     COMPRESSION_ALGORITHM: zlib
     BACKUP_WORKERS: 1
 
