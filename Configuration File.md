@@ -726,6 +726,8 @@ Block storage configuration for the Cinder service. Uses LVM as the backend.
 | `CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the loopback image in GB. |
 
 > [!WARNING]
+> **Loop Device Persistence Warning**
+>
 > `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` is **not guaranteed to persist across reboots**. Loop devices are allocated dynamically by the kernel, and snap-managed loop devices (`/dev/loop0`, `/dev/loop1`, ...) can claim the same path before Cinder starts. To keep Cinder working after a reboot, the `cinder-loopback` service automatically re-attaches the loopback image to whichever loop device is free — which may **not** be the same one specified here. Do not hardcode assumptions about the loop device path elsewhere in your setup.
 
 ### `cinder.backup`
