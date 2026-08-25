@@ -703,7 +703,17 @@ manila:
 Block storage configuration for the Cinder service. Uses LVM as the backend.
 
 > [!NOTE]
-> **Note:** Cinder is only deployed if `optional_services.INSTALL_CINDER` is set to `yes`.
+> Cinder is only deployed if `optional_services.INSTALL_CINDER` is set to `yes`.
+> Cinder Backup is only deployed if `cinder.ENABLE_CINDER_BACKUP` is set to `yes`, and requires `cinder.backup.DRIVER` to be set.
+
+### `cinder`
+
+| Key | Default | Description |
+|---|---|---|
+| `ENABLE_CINDER_BACKUP` | `no` | Enable the Cinder Backup service for Cinder volumes. |
+| `TARGET_IP_ADDRESS` | — | IP address of the iSCSI target (defaults to `network.HOST_IP` if empty). |
+| `VOLUME_CLEAR` | `zero` | Volume clearing strategy: `zero`, `shred`, `none`. |
+| `VOLUME_CLEAR_SIZE` | `1` | Amount of data to clear in MB (`0` = entire volume). |
 
 ### `cinder.lvm`
 
@@ -711,19 +721,38 @@ Block storage configuration for the Cinder service. Uses LVM as the backend.
 |---|---|---|
 | `VOLUME_GROUP` | `cinder-volumes` | Name of the LVM volume group. |
 | `PHYSICAL_VOLUME` | — | Path to a real block device to use as LVM backend (e.g. `/dev/sdb`). If set, the loopback settings below are ignored. |
-| `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Loopback device path (used only if `PHYSICAL_VOLUME` is not set). |
+| `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Loopback device path (used only if `PHYSICAL_VOLUME` is not set). May be reassigned to a different loop device on reboot by `cinder-loopback` service — see warning below. |
 | `CINDER_VOLUME_LVM_IMAGE_FILE_PATH` | `/var/lib/cinder/cinder-volumes.img` | Path of the loopback image file on disk. |
 | `CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the loopback image in GB. |
 
-### `cinder`
+> [!WARNING]
+> `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` is **not guaranteed to persist across reboots**. Loop devices are allocated dynamically by the kernel, and snap-managed loop devices (`/dev/loop0`, `/dev/loop1`, ...) can claim the same path before Cinder starts. To keep Cinder working after a reboot, the `cinder-loopback` service automatically re-attaches the loopback image to whichever loop device is free — which may **not** be the same one specified here. Do not hardcode assumptions about the loop device path elsewhere in your setup.
+
+### `cinder.backup`
 
 | Key | Default | Description |
 |---|---|---|
-| `TARGET_IP_ADDRESS` | — | IP address of the iSCSI target (defaults to `network.HOST_IP` if empty). |
-| `VOLUME_CLEAR` | `zero` | Volume clearing strategy: `zero`, `shred`, `none`. |
-| `VOLUME_CLEAR_SIZE` | `1` | Amount of data to clear in MB (`0` = entire volume). |
+| `DRIVER` | — | Cinder backup driver to use: `posix`, `nfs` (`swift` planned for a future release). |
+| `COMPRESSION_ALGORITHM` | `zlib` | Backup compression algorithm: `zlib`, `bz2`, `zstd`, `none`. |
+| `BACKUP_FILE_SIZE` | `1999994880` | Maximum size of each backup file, in bytes. |
+| `BACKUP_SHA_BLOCK_SIZE_BYTES` | `32768` | Block size, in bytes, used for SHA checksum calculation. |
+| `BACKUP_WORKERS` | `1` | Number of concurrent backup operations. |
 
-**Example (loopback):**
+### `cinder.backup.drivers.posix`
+
+| Key | Default | Description |
+|---|---|---|
+| `BACKUP_PATH` | `/var/lib/cinder/backups` | Local (or mounted) filesystem path where backups are stored. |
+
+### `cinder.backup.drivers.nfs`
+
+| Key | Default | Description |
+|---|---|---|
+| `NFS_SHARE` | — | NFS export to mount for backups (e.g. `192.168.1.100:/export/cinder-backups`). |
+| `MOUNT_POINT_BASE` | `/var/lib/cinder/cinder/backup` | Local mount point base for the NFS share. |
+| `MOUNT_OPTIONS` | — | Optional extra NFS mount options. |
+
+**Example (loopback, no backup):**
 
 ```yaml
 cinder:
@@ -738,7 +767,7 @@ cinder:
   VOLUME_CLEAR_SIZE: 1
 ```
 
-**Example (physical volume):**
+**Example (physical volume, no backup):**
 
 ```yaml
 cinder:
@@ -747,6 +776,53 @@ cinder:
     VOLUME_GROUP: cinder-volumes
 
   TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
+  VOLUME_CLEAR: zero
+  VOLUME_CLEAR_SIZE: 1
+```
+
+**Example (with Cinder Backup, posix driver):**
+
+```yaml
+cinder:
+  ENABLE_CINDER_BACKUP: yes
+
+  lvm:
+    PHYSICAL_VOLUME: "/dev/sdb"
+    VOLUME_GROUP: cinder-volumes
+
+  backup:
+    DRIVER: posix
+    drivers:
+      posix:
+        BACKUP_PATH: "/var/lib/cinder/backups"
+    COMPRESSION_ALGORITHM: zlib
+    BACKUP_WORKERS: 1
+
+  TARGET_IP_ADDRESS: ""
+  VOLUME_CLEAR: zero
+  VOLUME_CLEAR_SIZE: 1
+```
+
+**Example (with Cinder Backup, nfs driver):**
+
+```yaml
+cinder:
+  ENABLE_CINDER_BACKUP: yes
+
+  lvm:
+    PHYSICAL_VOLUME: "/dev/sdb"
+    VOLUME_GROUP: cinder-volumes
+
+  backup:
+    DRIVER: nfs
+    drivers:
+      nfs:
+        NFS_SHARE: "192.168.1.100:/export/cinder-backups"
+        MOUNT_POINT_BASE: "/var/lib/cinder/cinder/backup"
+    COMPRESSION_ALGORITHM: zlib
+    BACKUP_WORKERS: 1
+
+  TARGET_IP_ADDRESS: ""
   VOLUME_CLEAR: zero
   VOLUME_CLEAR_SIZE: 1
 ```
