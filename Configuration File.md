@@ -739,7 +739,7 @@ Block storage configuration for the Cinder service. Uses LVM as the backend.
 |---|---|---|
 | `VOLUME_GROUP` | `cinder-volumes` | Name of the LVM volume group. |
 | `PHYSICAL_VOLUME` | — | Path to a real block device to use as LVM backend (e.g. `/dev/sdb`). If set, the loopback settings below are ignored. |
-| `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Loopback device path (used only if `PHYSICAL_VOLUME` is not set). May be reassigned to a different loop device on reboot by `cinder-loopback` service — see warning below. |
+| `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Loopback device path (used only if `PHYSICAL_VOLUME` is not set).
 | `CINDER_VOLUME_LVM_IMAGE_FILE_PATH` | `/var/lib/cinder/cinder-volumes.img` | Path of the loopback image file on disk. |
 | `CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the loopback image in GB. |
 
