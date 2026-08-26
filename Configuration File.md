@@ -24,6 +24,7 @@ deploystack deploy --config-file <path>
 
 - [passwords](#passwords)
 - [network](#network)
+- [Loopback Storage Persistence](#loopback-storage-persistence)
 - [neutron](#neutron)
   - [Open vSwitch bridge architecture](#open-vswitch-bridge-architecture)
 - [manila](#manila)
@@ -93,6 +94,19 @@ network:
 
 > [!WARNING]
 > If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC setup will be automatically configured.
+
+---
+
+## Loopback Storage Persistence
+
+> [!WARNING]
+> **Loopback Storage Persistence**
+>
+> Services that use sparse/raw image files as virtual physical disks and attach them through Linux loop devices must not assume that a loop device path such as `/dev/loop0` remains stable across reboots.
+>
+> Loop devices are allocated dynamically by the kernel. Other services, including snap-managed applications, may claim lower-numbered loop devices before the storage service starts. As a result, the loop device assigned to an image file may differ after a reboot.
+>
+> Services using loopback-backed storage should identify the loop device associated with the backing image dynamically and re-attach the image to a free loop device during startup, rather than relying on a fixed `/dev/loopN` path.
 
 ---
 
@@ -378,6 +392,10 @@ Used only when `BACKEND` is set to `lvm`.
 | `storage.MANILA_LVM_IMAGE_FILE_PATH` | Path of the loopback image file on disk (used only if `PHYSICAL_VOLUME` is not set). |
 | `storage.MANILA_LVM_IMAGE_SIZE_IN_GB` | Size of the loopback image in GB. |
 | `storage.MANILA_LVM_LOOP_PATH` | Loopback device path. |
+
+> [!NOTE]
+> `MANILA_LVM_LOOP_PATH` is not guaranteed to remain stable across reboots. The loop device may be reassigned by the kernel, so services using loopback-backed storage should dynamically identify and re-attach their backing image. See [Loopback Storage Persistence](#loopback-storage-persistence) for details.
+
 
 ### `manila.share_types`
 
@@ -725,10 +743,9 @@ Block storage configuration for the Cinder service. Uses LVM as the backend.
 | `CINDER_VOLUME_LVM_IMAGE_FILE_PATH` | `/var/lib/cinder/cinder-volumes.img` | Path of the loopback image file on disk. |
 | `CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the loopback image in GB. |
 
-> [!WARNING]
-> **Loop Device Persistence Warning**
->
-> `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` is **not guaranteed to persist across reboots**. Loop devices are allocated dynamically by the kernel, and snap-managed loop devices (`/dev/loop0`, `/dev/loop1`, ...) can claim the same path before Cinder starts. To keep Cinder working after a reboot, the `cinder-loopback` service automatically re-attaches the loopback image to whichever loop device is free — which may differ from the path configured in `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH`. It does not hardcode the loop device path elsewhere in the configuration.
+> [!NOTE]
+> The configured `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` is used as the initial/default loop device path. After a reboot, the actual loop device may be different. The `cinder-loopback` service automatically re-attaches the image to an available loop device. See [Loopback Storage Persistence](#loopback-storage-persistence) for details.
+
 
 ### `cinder.backup`
 
