@@ -140,11 +140,26 @@ sudo chmod 600 /etc/manila-share-creds
 >
 > On **Ubuntu Resolute**, creating a share from an LVM snapshot may fail due to a kernel-level limitation affecting `direct_io` on LVM devices backed by a loopback interface. When Manila's LVM driver attempts a direct I/O operation against one of these devices, the underlying kernel rejects or mishandles the request, causing the snapshot-to-share operation to fail.
 >
-> DeployStack automatically detects this condition and applies a patch to the Manila LVM driver (`manila/share/drivers/lvm.py`) to force `use_direct_io=False`, then restarts `manila-share` to apply the fix. The patch is also automatically reapplied after the loopback device is (re)created, via a small block appended to `/usr/local/bin/manila-loopback-start.sh` — this ensures the fix persists across reboots, package updates, and loopback device reinitialization, all of which could otherwise revert the driver file to its unpatched state.
+> DeployStack automatically detects the affected Manila LVM driver and applies a patch to `manila/share/drivers/lvm.py`, forcing `use_direct_io=False`.
 >
-> This issue has not been observed on **Ubuntu Noble**. On Noble, the kernel appears to be more forgiving with `direct_io` requests against loopback-backed LVM devices: rather than failing outright, it transparently falls back to buffered I/O when direct I/O isn't fully supported by the underlying device, allowing the snapshot-to-share operation to complete successfully without any patching. Because of this, DeployStack's detection logic only applies the patch when the problematic `direct_io` code path is actually present and the failure condition is met — the workaround never activates on systems where it isn't needed.
+> The workaround is installed as a dedicated systemd service:
+>
+> ```text
+> /usr/local/bin/manila-directio-patcher
+> /etc/systemd/system/manila-directio-patcher.service
+> /etc/systemd/system/manila-share.service.d/deploystack-directio.conf
+> ```
+>
+> The `manila-directio-patcher.service` runs before `manila-share`. A systemd drop-in adds a `Requires` and `After` dependency to `manila-share`, ensuring that the patcher completes before the Manila service starts.
+>
+> The patcher is **idempotent**: if `use_direct_io` has already been replaced with `False`, no further modification is performed. This allows the workaround to remain effective across reboots and loopback device reinitialization.
+>
+> If a Manila package update restores the original `lvm.py`, the patch is automatically reapplied the next time `manila-share` is started.
+>
+> This issue has not been observed on **Ubuntu Noble**. On Noble, the kernel appears to be more forgiving with `direct_io` requests against loopback-backed LVM devices: rather than failing outright, it transparently falls back to buffered I/O when direct I/O isn't fully supported by the underlying device, allowing the snapshot-to-share operation to complete successfully without patching.
+>
+> DeployStack only applies the workaround when the affected `use_direct_io=use_direct_io` code path is actually present in the Manila LVM driver. Systems where the affected code path is not present are left unchanged.
 >
 > The best recommendation for a mini-production lab is to use a physical disk (e.g. `/dev/sdX`) via `storage.PHYSICAL_VOLUME`, which offers full support for `direct_io` and avoids this limitation entirely.
-
 
 *For issues or contributions, visit the [project repository](https://github.com/St3vSoft/DeployStack).*
