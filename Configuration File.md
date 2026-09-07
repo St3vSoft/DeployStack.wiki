@@ -83,10 +83,6 @@ Host network configuration. These values are automatically populated when using 
 > - If `HOST_MGMT_GATEWAY` is configured, the L3 gateway is assigned to the management interface, while the public bridge (`br-ex`), which operates at the L2 level as a bridge for bridging the physical interfaces, remains in `manual` mode without an IP address or gateway.
 > - If `HOST_DEFAULT_GATEWAY` is configured, the public interface's IP address is preserved and assigned to `br-ex`, configured in `static` mode with `HOST_DEFAULT_GATEWAY` as the L3 gateway.
 
-> [!WARNING]
-> If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC topology will be automatically configured, with the two physical interfaces (L2) connected to separate L3 domains (management vs. public/external).
-
-
 **Example — gateway on the management interface:**
 
 ```yaml
@@ -138,13 +134,11 @@ br-ex -> 192.168.1.10
          gateway 192.168.1.1
 ```
 
-
 > [!TIP]
 >  The domain name configured in `network.HOST_DOMAIN` can be used to access OpenStack services and the Horizon Dashboard without directly using the management network IP address. Make sure the hostname resolves to the OpenStack host's management IP address.
 
 > [!WARNING]
->  If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC setup will be automatically configured.
-
+> If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC topology will be automatically configured, with the two physical interfaces (L2) connected to separate L3 domains (management vs. public/external).
 
 ---
 
