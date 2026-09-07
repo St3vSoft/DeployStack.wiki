@@ -69,19 +69,20 @@ Host network configuration. These values are automatically populated when using 
 | `HOST_IP` | IP address of the host machine (e.g. `192.168.1.100`). |
 | `HOST_IP_NETMASK` | Netmask of the host network (e.g. `255.255.255.0`). |
 | `HOST_IP_CIDR` | Host IP in CIDR notation (e.g. `192.168.1.100/24`). |
-| `HOST_IP_GATEWAY` | The host's IP address gateway (e.g. `192.168.1.1`). |
+| `HOST_MGMT_GATEWAY` | Optional gateway for the management network. When set, the gateway is configured on `HOST_MGMT_INTERFACE`. The public bridge does not receive an IP address or gateway. |
+| `HOST_DEFAULT_GATEWAY` | Optional default gateway for the host. When set, the IP address of the public interface is moved to the public bridge (`br-ex`), which is configured in `static` mode with this gateway. |
 | `HOST_DNS_SERVERS` | The host's DNS server(s) (e.g. `8.8.8.8`). |
 | `HOST_MGMT_INTERFACE` | Name of the host's management network interface (e.g., `ens33`, `eth0`). |
-| `HOST_DOMAIN` | Domain name assigned to the host (e.g. `openstack.cloud`). |
+| `HOST_DOMAIN` | Domain name assigned to the host (e.g., `openstack.cloud`). |
 
-**Example:**
+**Example — gateway on the management interface:**
 
 ```yaml
 network:
-  HOST_IP: "192.168.1.100"
+  HOST_IP: "192.168.10.10"
   HOST_IP_NETMASK: "255.255.255.0"
-  HOST_IP_CIDR: "192.168.1.100/24"
-  HOST_IP_GATEWAY: "192.168.1.1"
+  HOST_IP_CIDR: "192.168.10.10/24"
+  HOST_MGMT_GATEWAY: "192.168.10.1"
   HOST_DNS_SERVERS:
     - 8.8.8.8
     - 8.8.4.4
@@ -89,11 +90,61 @@ network:
   HOST_DOMAIN: "openstack.cloud"
 ```
 
-> [!TIP]
-> The domain name configured in `network.HOST_DOMAIN` can be used to access OpenStack services and the Horizon Dashboard without directly using the management network IP address. Make sure the hostname resolves to the OpenStack host's management IP address.
+ In this configuration, the gateway is assigned to the management interface:
+
+```
+eth0 -> 192.168.10.10/24
+         gateway 192.168.10.2
+
+br-ex -> manual
+         no IP
+         no gateway
+```
+
+ **Example — default gateway on the public bridge:**
+
+```yaml
+network:
+  HOST_IP: "192.168.10.10"
+  HOST_IP_NETMASK: "255.255.255.0"
+  HOST_IP_CIDR: "192.168.10.10/24"
+  HOST_DEFAULT_GATEWAY: "192.168.1.1"
+  HOST_DNS_SERVERS:
+    - 8.8.8.8
+    - 8.8.4.4
+  HOST_MGMT_INTERFACE: "eth0"
+  HOST_DOMAIN: "openstack.cloud"
+```
+
+ If the public interface has `192.168.1.10` before bridge creation, the resulting configuration is:
+
+```
+eth0 -> 192.168.10.10/24
+         no gateway
+
+br-ex -> 192.168.1.10
+         gateway 192.168.1.1
+```
+
 
 > [!WARNING]
-> If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC setup will be automatically configured.
+> `HOST_MGMT_GATEWAY` and `HOST_DEFAULT_GATEWAY` are mutually exclusive: they should never be configured simultaneously, but at least one of them must be set to ensure the host has a default (L3) route, otherwise external connectivity will be lost.
+>
+> The management interface does not necessarily require a gateway, which keeps the management network isolated at the L2/L3 level from the network providing external connectivity.
+>
+> - If `HOST_MGMT_GATEWAY` is configured, the L3 gateway is assigned to the management interface, while the public bridge (`br-ex`), which operates at the L2 level as a bridge for bridging the physical interfaces, remains in `manual` mode without an IP address or gateway.
+> - If `HOST_DEFAULT_GATEWAY` is configured, the public interface's IP address is preserved and assigned to `br-ex`, configured in `static` mode with `HOST_DEFAULT_GATEWAY` as the L3 gateway.
+
+> [!WARNING]
+> If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC topology will be automatically configured, with the two physical interfaces (L2) connected to separate L3 domains (management vs. public/external).
+
+
+> [!TIP]
+>  The domain name configured in `network.HOST_DOMAIN` can be used to access OpenStack services and the Horizon Dashboard without directly using the management network IP address. Make sure the hostname resolves to the OpenStack host's management IP address.
+
+> [!WARNING]
+>  If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC setup will be automatically configured.
+
 
 ---
 
