@@ -75,6 +75,18 @@ Host network configuration. These values are automatically populated when using 
 | `HOST_MGMT_INTERFACE` | Name of the host's management network interface (e.g., `ens33`, `eth0`). |
 | `HOST_DOMAIN` | Domain name assigned to the host (e.g., `openstack.cloud`). |
 
+> [!WARNING]
+> `HOST_MGMT_GATEWAY` and `HOST_DEFAULT_GATEWAY` are mutually exclusive: they should never be configured simultaneously, but at least one of them must be set to ensure the host has a default (L3) route, otherwise external connectivity will be lost.
+>
+> The management interface does not necessarily require a gateway, which keeps the management network isolated at the L2/L3 level from the network providing external connectivity.
+>
+> - If `HOST_MGMT_GATEWAY` is configured, the L3 gateway is assigned to the management interface, while the public bridge (`br-ex`), which operates at the L2 level as a bridge for bridging the physical interfaces, remains in `manual` mode without an IP address or gateway.
+> - If `HOST_DEFAULT_GATEWAY` is configured, the public interface's IP address is preserved and assigned to `br-ex`, configured in `static` mode with `HOST_DEFAULT_GATEWAY` as the L3 gateway.
+
+> [!WARNING]
+> If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC topology will be automatically configured, with the two physical interfaces (L2) connected to separate L3 domains (management vs. public/external).
+
+
 **Example — gateway on the management interface:**
 
 ```yaml
@@ -125,18 +137,6 @@ eth0 -> 192.168.10.10/24
 br-ex -> 192.168.1.10
          gateway 192.168.1.1
 ```
-
-
-> [!WARNING]
-> `HOST_MGMT_GATEWAY` and `HOST_DEFAULT_GATEWAY` are mutually exclusive: they should never be configured simultaneously, but at least one of them must be set to ensure the host has a default (L3) route, otherwise external connectivity will be lost.
->
-> The management interface does not necessarily require a gateway, which keeps the management network isolated at the L2/L3 level from the network providing external connectivity.
->
-> - If `HOST_MGMT_GATEWAY` is configured, the L3 gateway is assigned to the management interface, while the public bridge (`br-ex`), which operates at the L2 level as a bridge for bridging the physical interfaces, remains in `manual` mode without an IP address or gateway.
-> - If `HOST_DEFAULT_GATEWAY` is configured, the public interface's IP address is preserved and assigned to `br-ex`, configured in `static` mode with `HOST_DEFAULT_GATEWAY` as the L3 gateway.
-
-> [!WARNING]
-> If `HOST_MGMT_INTERFACE` is different from `OVN_PUBLIC_BRIDGE_INTERFACE` or `PUBLIC_BRIDGE_INTERFACE`, a dual-NIC topology will be automatically configured, with the two physical interfaces (L2) connected to separate L3 domains (management vs. public/external).
 
 
 > [!TIP]
