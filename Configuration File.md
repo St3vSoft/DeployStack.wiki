@@ -70,7 +70,7 @@ Host network configuration. These values are automatically populated when using 
 | `HOST_IP_NETMASK` | Netmask of the host network (e.g. `255.255.255.0`). |
 | `HOST_IP_CIDR` | Host IP in CIDR notation (e.g. `192.168.1.100/24`). |
 | `HOST_MGMT_GATEWAY` | Optional gateway for the management network. When set, the gateway is configured on `HOST_MGMT_INTERFACE`. The public bridge does not receive an IP address or gateway. |
-| `HOST_DEFAULT_GATEWAY` | Optional default gateway for the host. When set, the IP address of the public interface is moved to the public bridge (`br-ex`), which is configured in `static` mode with this gateway. |
+| `HOST_DEFAULT_GATEWAY` | The default gateway for the host. When set, the IP address of the public interface is moved to the public bridge (`br-ex`), which is configured in `static` mode with this gateway. |
 | `HOST_DNS_SERVERS` | The host's DNS server(s) (e.g. `8.8.8.8`). |
 | `HOST_MGMT_INTERFACE` | Name of the host's management network interface (e.g., `ens33`, `eth0`). |
 | `HOST_DOMAIN` | Domain name assigned to the host (e.g., `openstack.cloud`). |
@@ -326,20 +326,20 @@ Defines the external provider network that Neutron will use to allocate floating
 
 | Key | Description |
 |---|---|
-| `PUBLIC_SUBNET_CIDR` | CIDR of the public subnet (e.g. `192.168.1.0/24`). |
-| `PUBLIC_SUBNET_RANGE_START` | First IP of the floating IP pool (e.g. `192.168.1.200`). |
-| `PUBLIC_SUBNET_RANGE_END` | Last IP of the floating IP pool (e.g. `192.168.1.250`). |
-| `PUBLIC_SUBNET_GATEWAY` | Gateway of the public subnet (e.g. `192.168.1.1`). |
+| `PUBLIC_SUBNET_CIDR` | CIDR of the public subnet (e.g. `192.168.10.0/24`). |
+| `PUBLIC_SUBNET_RANGE_START` | First IP of the floating IP pool (e.g. `192.168.10.200`). |
+| `PUBLIC_SUBNET_RANGE_END` | Last IP of the floating IP pool (e.g. `192.168.10.250`). |
+| `PUBLIC_SUBNET_GATEWAY` | Gateway of the public subnet (e.g. `192.168.10.1`). |
 | `PUBLIC_SUBNET_DNS_SERVERS` | DNS server(s) for instances (e.g. `8.8.8.8`). |
 
 **Example:**
 
 ```yaml
 public_network:
-  PUBLIC_SUBNET_CIDR: "192.168.1.0/24"
-  PUBLIC_SUBNET_RANGE_START: "192.168.1.200"
-  PUBLIC_SUBNET_RANGE_END: "192.168.1.250"
-  PUBLIC_SUBNET_GATEWAY: "192.168.1.1"
+  PUBLIC_SUBNET_CIDR: "192.168.10.0/24"
+  PUBLIC_SUBNET_RANGE_START: "192.168.10.200"
+  PUBLIC_SUBNET_RANGE_END: "192.168.10.250"
+  PUBLIC_SUBNET_GATEWAY: "192.168.10.1"
   PUBLIC_SUBNET_DNS_SERVERS:
     - 8.8.8.8
 ```
@@ -763,7 +763,7 @@ manila:
 
 ## `cinder`
 
-Block storage configuration for the Cinder service. Uses LVM as the backend.
+Block storage configuration for the Cinder service. Uses LVM as the default backend.
 
 > [!NOTE]
 > Cinder is only deployed if `optional_services.INSTALL_CINDER` is set to `yes`.
@@ -774,23 +774,40 @@ Block storage configuration for the Cinder service. Uses LVM as the backend.
 | Key | Default | Description |
 |---|---|---|
 | `ENABLE_CINDER_BACKUP` | `no` | Enable the Cinder Backup service for Cinder volumes. |
-| `TARGET_IP_ADDRESS` | — | IP address of the iSCSI target (defaults to `network.HOST_IP` if empty). |
-| `VOLUME_CLEAR` | `zero` | Volume clearing strategy: `zero`, `shred`, `none`. |
-| `VOLUME_CLEAR_SIZE` | `1` | Amount of data to clear in MB (`0` = entire volume). |
+| `ENABLED_BACKENDS` | `lvm` | List of active Cinder volume backends. |
+| `DEFAULT_VOLUME_TYPE` | `iscsi` | Default Cinder volume type used when no volume type is explicitly specified. |
 
 ### `cinder.lvm`
 
 | Key | Default | Description |
 |---|---|---|
+| `BACKEND_NAME` | `lvm` | Backend identifier used by Cinder and referenced by volume types. |
+| `VOLUME_TYPE_NAME` | `iscsi` | Cinder volume type associated with this backend. |
 | `VOLUME_GROUP` | `cinder-volumes` | Name of the LVM volume group. |
 | `PHYSICAL_VOLUME` | — | Path to a real block device to use as LVM backend (e.g. `/dev/sdb`). If set, the loopback settings below are ignored. |
 | `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Loopback device path (used only if `PHYSICAL_VOLUME` is not set).
 | `CINDER_VOLUME_LVM_IMAGE_FILE_PATH` | `/var/lib/cinder/cinder-volumes.img` | Path of the loopback image file on disk. |
 | `CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the loopback image in GB. |
-
+| `TARGET_IP_ADDRESS` | — | IP address of the iSCSI target (defaults to `network.HOST_IP` if empty). |
+| `VOLUME_CLEAR` | `zero` | Volume clearing strategy: `zero`, `shred`, `none`. |
+| `VOLUME_CLEAR_SIZE` | `1` | Amount of data to clear in MB (`0` = entire volume). |
 > [!NOTE]
 > The configured `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` is used as the initial/default loop device path. After a reboot, the actual loop device may be different. The `cinder-loopback` service automatically re-attaches the image to an available loop device. See [Loopback Storage Persistence](#loopback-storage-persistence) for details.
 
+### `cinder.nfs`
+
+| Key | Default | Description |
+|---|---|---|
+| `BACKEND_NAME` | `nfs` | Backend identifier used by Cinder and referenced by volume types. |
+| `VOLUME_TYPE_NAME` | `nfs` | Cinder volume type associated with this backend. |
+| `USE_EXTERNAL_SHARE` | `no` | Use an existing NFS share provided by an external NFS server |
+| `NFS_SHARE` | — | NFS export used to store Cinder volume files. |
+| `MOUNT_POINT_BASE` | `/var/lib/cinder/mnt` | Local directory where the NFS share is mounted..
+| `MOUNT_OPTIONS` | - | Optional mount options passed to the NFS mount command. |
+| `NFS_SPARSED_VOLUMES` | `sparse` | Controls how NFS volume files are allocated. (sparse/thick) |
+| `NFS_USED_RATIO` | `0.95` | Maximum fraction of the reported NFS capacity that Cinder can allocate. |
+| `NFS_OVERSUB_RATIO` | `1.0` | Maximum over-subscription ratio for the NFS backend. |
+| `ENABLE_SNAPSHOTS` | `yes` | Enable or disable Cinder volume snapshot support.. |
 
 ### `cinder.backup`
 
@@ -812,36 +829,55 @@ Block storage configuration for the Cinder service. Uses LVM as the backend.
 
 | Key | Default | Description |
 |---|---|---|
+| `USE_EXTERNAL_SHARE` | `no` | Use an existing NFS share provided by an external NFS server. |
 | `NFS_SHARE` | — | NFS export to mount for backups (e.g. `192.168.1.100:/export/cinder-backups`). |
 | `MOUNT_POINT_BASE` | `/var/lib/cinder/cinder/backup` | Local mount point base for the NFS share. |
 | `MOUNT_OPTIONS` | — | Optional extra NFS mount options. |
+
+> [!WARNING]
+>
+> When using the `posix` driver (or `nfs` mounted locally on the same host), if backups are saved on the same disk or volume as the Cinder data, a physical disk failure will result in the loss of both the original volumes and their corresponding backups. For genuine protection against hardware failure, use external storage (such as NFS on a separate server or a future `swift` backend) or periodically replicate the `BACKUP_PATH` to an independent storage system.
 
 **Example (loopback, no backup):**
 
 ```yaml
 cinder:
+
+  ENABLED_BACKENDS:
+  - lvm
+
+  DEFAULT_VOLUME_TYPE: iscsi
+
   lvm:
+    BACKEND_NAME: "lvm"
+    VOLUME_TYPE_NAME: "iscsi"
+
     CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH: /dev/loop0
     CINDER_VOLUME_LVM_IMAGE_FILE_PATH: /var/lib/cinder/cinder-volumes.img
     CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB: 20
     VOLUME_GROUP: cinder-volumes
-
-  TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
-  VOLUME_CLEAR: zero
-  VOLUME_CLEAR_SIZE: 1
+    TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
+    VOLUME_CLEAR: zero
+    VOLUME_CLEAR_SIZE: 1
 ```
 
 **Example (physical volume, no backup):**
 
 ```yaml
 cinder:
+  ENABLED_BACKENDS:
+  - lvm
+  DEFAULT_VOLUME_TYPE: iscsi
   lvm:
+    BACKEND_NAME: "lvm"
+    VOLUME_TYPE_NAME: "iscsi"
+
     PHYSICAL_VOLUME: /dev/sdb
     VOLUME_GROUP: cinder-volumes
 
-  TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
-  VOLUME_CLEAR: zero
-  VOLUME_CLEAR_SIZE: 1
+    TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
+    VOLUME_CLEAR: zero
+    VOLUME_CLEAR_SIZE: 1
 ```
 
 **Example (with Cinder Backup, posix driver):**
@@ -850,9 +886,20 @@ cinder:
 cinder:
   ENABLE_CINDER_BACKUP: yes
 
+  ENABLED_BACKENDS:
+  - lvm
+
+  DEFAULT_VOLUME_TYPE: iscsi
+
   lvm:
+    BACKEND_NAME: "lvm"
+    VOLUME_TYPE_NAME: "iscsi"
+
     PHYSICAL_VOLUME: /dev/sdb
     VOLUME_GROUP: cinder-volumes
+    TARGET_IP_ADDRESS: ""
+    VOLUME_CLEAR: zero
+    VOLUME_CLEAR_SIZE: 1
 
   backup:
     DRIVER: posix
@@ -862,9 +909,6 @@ cinder:
     COMPRESSION_ALGORITHM: zlib
     BACKUP_WORKERS: 1
 
-  TARGET_IP_ADDRESS: ""
-  VOLUME_CLEAR: zero
-  VOLUME_CLEAR_SIZE: 1
 ```
 
 **Example (with Cinder Backup, nfs driver):**
@@ -873,9 +917,20 @@ cinder:
 cinder:
   ENABLE_CINDER_BACKUP: yes
 
+  ENABLED_BACKENDS:
+  - lvm
+  
+  DEFAULT_VOLUME_TYPE: iscsi
+
   lvm:
+    BACKEND_NAME: "lvm"
+    VOLUME_TYPE_NAME: "iscsi"
+
     PHYSICAL_VOLUME: /dev/sdb
     VOLUME_GROUP: cinder-volumes
+    TARGET_IP_ADDRESS: ""
+    VOLUME_CLEAR: zero
+    VOLUME_CLEAR_SIZE: 1
 
   backup:
     DRIVER: nfs
@@ -886,9 +941,6 @@ cinder:
     COMPRESSION_ALGORITHM: zlib
     BACKUP_WORKERS: 1
 
-  TARGET_IP_ADDRESS: ""
-  VOLUME_CLEAR: zero
-  VOLUME_CLEAR_SIZE: 1
 ```
 
 ---
@@ -903,6 +955,7 @@ Nova compute configuration.
 | `CPU_ALLOCATION_RATIO` | `4.0` | Overcommit ratio for vCPUs (e.g. `4.0` means 4 vCPUs per physical core). |
 | `RAM_ALLOCATION_RATIO` | `1.5` | Overcommit ratio for RAM. |
 | `DISK_ALLOCATION_RATIO` | `1.5` | Overcommit ratio for disk. |
+| `ALLOW_RESIZE_TO_SAME_HOST` | `no` | Allow resize operations to be performed on the same compute host. |
 
 ---
 

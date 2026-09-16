@@ -31,18 +31,24 @@ deploystack deploy [options]
 
 ### Arguments
 
-#### General Options
+#### Deployment Options
 
 | Argument | Default | Description |
 |----------|----------|-------------|
 | `--allinone`, `-aio`  | — | Automatically generates a configuration on the system and starts the deployment immediately. *(mutually exclusive with `--config-file`)* |
 | `--config-file <path-to-file>`, `-c <path-to-file>`  | — | Starts the deployment from an existing configuration file. *(mutually exclusive with `--allinone`)* |
+| `--generate-only` | — | Generates only the precompiled configuration file, without starting the deployment. |
+
+#### General Options
+
+| Argument | Default | Description |
+|----------|----------|-------------|
 | `--install-horizon {yes,no}` | `yes` | Installs the Horizon service (Dashboard). |
 | `--neutron-driver {ovs,ovn}` | `ovs` | Network driver to use for Neutron. |
 | `--os-release <release-openstack>` | `caracal` | OpenStack release to install. |
 | `--os-management-interface <iface>` | — | Overrides the management network interface used by OpenStack services (e.g., `eth0`, `ens18`). |
-| `--os-management-gateway <ip>` | — | Overrides the management gateway used by OpenStack services. |
-| `--generate-only` | — | Generates only the precompiled configuration file, without starting the deployment. |
+| `--os-management-gateway <ip>` | — | Overrides the management gateway used by OpenStack services. *(mutually exclusive with `--default-gateway`)* |
+| `--default-gateway <ip>` | — | Default network gateway used by the OpenStack host for outbound traffic. *(mutually exclusive with `--os-management-gateway`)* |
 
 > [!IMPORTANT]
 > When you override `--os-management-interface`, DeployStack can no longer reliably and automatically detect the correct gateway for that interface: a host has only one default gateway, which is not necessarily tied to the specified interface. In that case, you must explicitly pass `--os-management-gateway` in a dual-NIC configuration.
@@ -52,8 +58,11 @@ deploystack deploy [options]
 | Argument | Default | Description |
 |-----------|----------|-------------|
 | `--install-cinder {yes,no}` | `yes` | Installs the Cinder service (Block Storage). |
+| `--cinder-enabled-backends {lvm,nfs}` | `lvm` | One or more Cinder volume backends to enable |
+| `--enable-nfs-snapshots {yes,no}` | `no` | Enable or disable snapshot support for the Cinder NFS driver. (yes/no) |
 | `--cinder-physical-volume <device>` | — | Physical volume to use for Cinder (e.g., `/dev/sdb`). |
 | `--cinder-lvm-image-size-in-gb <size>` | `5` | Size of the LVM image for Cinder in GB. |
+| `--cinder-volume-group <volume-group>` | `cinder-volumes` | Name of the LVM volume group. |
 
 #### Manila Options
 
@@ -64,6 +73,17 @@ deploystack deploy [options]
 | `--manila-share-protocols {nfs,cifs} [...]` | `nfs` | One or more sharing protocols supported by Manila. |
 | `--manila-lvm-physical-volume <device>` | — | Physical volume to use for Manila LVM (e.g., `/dev/sdc`). *(mutually exclusive with `--manila-lvm-image-size-in-gb`)* |
 | `--manila-lvm-image-size-in-gb <size>` | `5` | Size of the Manila LVM image in GB. *(mutually exclusive with `--manila-lvm-physical-volume`)* |
+
+#### Cinder Backup Options
+
+| Argument | Default | Description |
+|-----------|-----------|------------|
+| `--install-cinder-backup {yes,no}` | `no` | Choose whether to enable the Cinder Backup service (yes/no) |
+| `--cinder-backup-driver {posix,nfs}` | `posix` | Cinder backup driver to use (posix, nfs) |
+| `--compression-algorithm {zlib,bz2,zstd,none}` | - | One or more sharing protocols supported by Manila. |
+| `--backup-file-size-in-bytes <size>` | `1999994880` | Maximum size of each backup file in bytes |
+| `--backup-sha-block-size-in-bytes <size>` | `32768` | Block size in bytes used for SHA checksum calculation |
+| `--backup-workers <workers>` | `1` | Number of concurrent backup operations |
 
 > [!NOTE]
 > `-c`, `--config-file` and `aio`, `--allinone` are mutually exclusive, and one of them is **mandatory**.
