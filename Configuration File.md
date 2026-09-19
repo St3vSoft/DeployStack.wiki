@@ -820,8 +820,7 @@ Block storage configuration for the Cinder service. Uses LVM as the default back
 | `BACKUP_WORKERS` | `1` | Number of concurrent backup operations. |
 
 > [!WARNING]
-> **Warning — `BACKUP_FILE_SIZE` and memory usage:** the default value
->
+> **`BACKUP_FILE_SIZE` and memory usage:** the default value
 > (`1999994880` bytes, roughly 1.9 GiB) can cause very high RAM usage during
 > backup and restore operations. On hosts with limited memory, such as
 > single-node or test deployments, this can exhaust the available RAM and
