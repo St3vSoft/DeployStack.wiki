@@ -67,111 +67,67 @@ Depending on the installed versions, errors may look like:
 
 #### Root Cause
 
-The Ubuntu 24.04 repositories provide an OpenStack client stack based on
-versions packaged for the Noble distribution:
+(unchanged, but replace the last paragraph with:)
 
-```
-Ubuntu 24.04
-└── python3-openstackclient
-    ├── python3-cliff
-    ├── python3-osc-lib
-    ├── python3-openstacksdk
-    └── other OpenStack client libraries
-```
-
-OpenStack 2026.1 requires a newer client stack:
-
-```
-OpenStack 2026.1
-└── python-openstackclient
-    ├── newer cliff
-    ├── newer osc-lib
-    ├── newer openstacksdk
-    └── OpenStack service clients
-```
-
-The problem occurs when the versions provided by Ubuntu are older than the
-versions expected by the OpenStack release.
-
-It can become particularly problematic when APT and PyPI packages are mixed.
-Python may then load different versions of related libraries from different
-locations, resulting in an inconsistent dependency tree.
+Installing newer PyPI packages into the system Python alongside the
+APT-managed ones can produce an inconsistent dependency tree, because Python
+may load related libraries from different locations.
 
 #### DeployStack Fix
 
-DeployStack does not rely on the Ubuntu-provided `python3-openstackclient`
-package when a newer OpenStack client stack is required.
+DeployStack does not use the Ubuntu-provided `python3-openstackclient`
+package. Instead it installs the OpenStack client in a **dedicated Python
+virtual environment**, isolated from the system Python:
 
-Instead, DeployStack installs the required `python-openstackclient` package
-from PyPI using pip with the `--break-system-packages` option.
-
-For example:
-
-```bash
-python3 -m pip install --break-system-packages python-openstackclient
-```
-
-The OpenStack client is installed directly into the system Python
-environment. DeployStack does not create or use a Python virtual environment
-for the OpenStack client.
-
-The resulting setup is:
+1. If `python3-openstackclient` is installed from APT, it is removed to avoid
+   conflicts.
+2. `python3-venv` is installed if missing.
+3. A virtual environment is created in `/opt/openstackclient-venv`.
+4. `pip` is upgraded inside the venv.
+5. `python-openstackclient` is installed in the venv at the version pinned
+   for the release (for Gazpacho: `9.0.0`).
+6. `/usr/local/bin/openstack` is created as a symlink to
+   `/opt/openstackclient-venv/bin/openstack`, so the `openstack` command is
+   available system-wide.
 
 ```
 Ubuntu 24.04
     │
-    └── System Python
-            │
-            ├── python-openstackclient (PyPI)
+    ├── System Python (untouched)
+    │
+    └── /opt/openstackclient-venv
+            ├── python-openstackclient 9.0.0
             ├── cliff
             ├── osc-lib
             ├── openstacksdk
             └── OpenStack service clients
+
+/usr/local/bin/openstack → /opt/openstackclient-venv/bin/openstack
 ```
 
-The `--break-system-packages` option is required on Ubuntu 24.04 because
-Python package installation into the system environment is otherwise
-restricted by the distribution's externally-managed Python environment
-policy.
-
-> **Note:** Because the OpenStack client is installed into the system Python
-> environment, care must be taken when mixing APT-managed Python packages
-> with PyPI packages. DeployStack installs the required OpenStack client
-> stack from PyPI to ensure that the versions required by the deployment are
-> available.
+Since the client lives in its own venv, `--break-system-packages` is not
+needed and the system Python environment is never modified.
 
 #### Manual Action
 
 No manual action is required when the deployment is performed through
-DeployStack and the compatibility fix is applied automatically.
+DeployStack.
 
-For troubleshooting, verify which OpenStack client installation is being
-used:
+For troubleshooting, verify that the `openstack` command resolves to the venv:
 
 ```bash
 which openstack
+readlink -f /usr/local/bin/openstack
 openstack --version
-python3 -m pip show python-openstackclient
-python3 -m pip show cliff
-python3 -m pip show osc-lib
-python3 -m pip show openstacksdk
+/opt/openstackclient-venv/bin/pip show python-openstackclient
+/opt/openstackclient-venv/bin/pip list | grep -E 'cliff|osc-lib|openstacksdk'
 ```
 
-Check whether an older APT version is also installed:
+Check that the conflicting APT package is not installed:
 
 ```bash
 dpkg -l | grep -E 'python3-(openstackclient|cliff|osc-lib|openstacksdk)'
 ```
-
-If both APT and PyPI packages are present, verify which Python packages are
-actually being imported:
-
-```bash
-python3 -c "import openstackclient, cliff, osc_lib, openstack; print(openstackclient.__file__); print(cliff.__file__); print(osc_lib.__file__); print(openstack.__file__)"
-```
-
-The output should point to the system Python installation containing the
-PyPI-provided packages.
 
 #### Compatibility Summary
 
@@ -182,7 +138,7 @@ PyPI-provided packages.
 | osc-lib | Distribution version | Newer version/API may be required | Potential incompatibility |
 | openstacksdk | Distribution version | Newer version required | Potential incompatibility |
 | Ubuntu 24.04 | Supported | Supported | Compatible |
-| DeployStack | PyPI-based client stack installed in system Python | Gazpacho requirements | Compatible |
+| DeployStack | Dedicated venv in `/opt/openstackclient-venv` | Gazpacho requirements | Compatible |
 
 #### References
 
