@@ -85,6 +85,16 @@ deploystack deploy [options]
 | `--backup-sha-block-size-in-bytes <size>` | `32768` | Block size in bytes used for SHA checksum calculation |
 | `--backup-workers <workers>` | `1` | Number of concurrent backup operations |
 
+#### Nova Compute Options
+
+| Argument | Default | Description |
+|-----------|----------|-------------|
+| `--virt-type <virt-type>` | `kvm` | Virtualization type. Use kvm on bare metal, qemu inside a virtual machine (nested virtualization). |
+| `--cpu-allocation-ratio <cpu-ratio>` | `1.5` | Overcommit ratio for vCPUs (e.g. 4.0 means 4 vCPUs per physical core). |
+| `--ram-allocation-ratio <ram-ratio>` | `1.5` | Overcommit ratio for RAM. |
+| `--disk-allocation-ratio <disk-ratio>` | `1.5` | Overcommit ratio for disk. |
+| `--allow-resize-to-same-host {yes,no}` | `no` | Allow resize operations to be performed on the same compute host. |
+
 > [!NOTE]
 > `-c`, `--config-file` and `aio`, `--allinone` are mutually exclusive, and one of them is **mandatory**.
 

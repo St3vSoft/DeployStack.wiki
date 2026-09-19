@@ -819,6 +819,22 @@ Block storage configuration for the Cinder service. Uses LVM as the default back
 | `BACKUP_SHA_BLOCK_SIZE_BYTES` | `32768` | Block size, in bytes, used for SHA checksum calculation. |
 | `BACKUP_WORKERS` | `1` | Number of concurrent backup operations. |
 
+> [!WARNING]
+> **Warning — `BACKUP_FILE_SIZE` and memory usage:** the default value
+>
+> (`1999994880` bytes, roughly 1.9 GiB) can cause very high RAM usage during
+> backup and restore operations. On hosts with limited memory, such as
+> single-node or test deployments, this can exhaust the available RAM and
+> trigger the **OOM Killer**, which terminates the Cinder backup process and
+> makes the backup or restore fail.
+>
+> If you see backups or restores failing unexpectedly, or `Out of memory`
+> messages in `dmesg` / `journalctl`, **lower `BACKUP_FILE_SIZE`**, for
+> example to `268435456` (256 MiB). Smaller values use less memory but
+> produce more backup files.
+>
+> The value should remain a multiple of `BACKUP_SHA_BLOCK_SIZE_BYTES`.
+
 ### `cinder.backup.drivers.posix`
 
 | Key | Default | Description |
@@ -952,7 +968,7 @@ Nova compute configuration.
 | Key | Default | Description |
 |---|---|---|
 | `NOVA_COMPUTE_VIRT_TYPE` | `kvm` | Virtualization type. Use `kvm` on bare metal, `qemu` inside a virtual machine (nested virtualization). |
-| `CPU_ALLOCATION_RATIO` | `4.0` | Overcommit ratio for vCPUs (e.g. `4.0` means 4 vCPUs per physical core). |
+| `CPU_ALLOCATION_RATIO` | `1.5` | Overcommit ratio for vCPUs (e.g. `4.0` means 4 vCPUs per physical core). |
 | `RAM_ALLOCATION_RATIO` | `1.5` | Overcommit ratio for RAM. |
 | `DISK_ALLOCATION_RATIO` | `1.5` | Overcommit ratio for disk. |
 | `ALLOW_RESIZE_TO_SAME_HOST` | `no` | Allow resize operations to be performed on the same compute host. |
