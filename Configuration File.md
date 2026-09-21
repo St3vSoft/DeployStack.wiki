@@ -858,7 +858,7 @@ Block storage configuration for the Cinder service. Uses LVM as the default back
 ```yaml
 cinder:
 
-  ENABLED_BACKENDS:+
+  ENABLED_BACKENDS:
   - lvm
 
   DEFAULT_VOLUME_TYPE: iscsi
