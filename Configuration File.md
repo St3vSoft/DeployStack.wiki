@@ -777,7 +777,7 @@ Block storage configuration for the Cinder service. Uses LVM as the default back
 | `ENABLED_BACKENDS` | `lvm` | List of active Cinder volume backends. |
 | `DEFAULT_VOLUME_TYPE` | `iscsi` | Default Cinder volume type used when no volume type is explicitly specified. |
 
-### `cinder.lvm`
+### `cinder.backends.lvm`
 
 | Key | Default | Description |
 |---|---|---|
@@ -794,7 +794,7 @@ Block storage configuration for the Cinder service. Uses LVM as the default back
 > [!NOTE]
 > The configured `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` is used as the initial/default loop device path. After a reboot, the actual loop device may be different. The `cinder-loopback` service automatically re-attaches the image to an available loop device. See [Loopback Storage Persistence](#loopback-storage-persistence) for details.
 
-### `cinder.nfs`
+### `cinder.backends.nfs`
 
 | Key | Default | Description |
 |---|---|---|
