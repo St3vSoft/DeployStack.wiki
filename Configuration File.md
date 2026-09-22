@@ -45,7 +45,7 @@ All passwords used during deployment. All fields must be filled in before starti
 | `SERVICE_PASSWORD` | Shared password for internal OpenStack services (Nova, Neutron, Cinder, etc.). |
 | `RABBITMQ_PASSWORD` | Password for the RabbitMQ message broker. |
 | `DATABASE_PASSWORD` | Password for the MariaDB/MySQL OpenStack services databases. |
-| `DEMO_PASSWORD` | Password for the `demo` user. |
+| `DEMO_PASSWORD` | Password for the OpenStack `demo` user. |
 
 **Example:**
 
