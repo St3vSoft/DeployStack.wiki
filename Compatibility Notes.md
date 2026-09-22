@@ -67,8 +67,6 @@ Depending on the installed versions, errors may look like:
 
 #### Root Cause
 
-(unchanged, but replace the last paragraph with:)
-
 Installing newer PyPI packages into the system Python alongside the
 APT-managed ones can produce an inconsistent dependency tree, because Python
 may load related libraries from different locations.
