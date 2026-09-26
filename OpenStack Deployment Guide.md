@@ -45,12 +45,12 @@ Create a new file in `/etc/network/interfaces.d/network` to configure your inter
 auto lo
 iface lo inet loopback
 
-auto <interface-name>
+auto-hotplug <interface-name>
 iface <interface-name> inet static
     address <your-ip>
     netmask <your-netmask>
     gateway <your-gateway>
-    dns-nameservers <dns-servers> # Example: 8.8.8.8, 1.1.1.1
+    dns-nameservers <dns-servers> # Example: 8.8.8.8 1.1.1.1
 ```
 
 > [!WARNING]
