@@ -769,45 +769,207 @@ Block storage configuration for the Cinder service. Uses LVM as the default back
 > Cinder is only deployed if `optional_services.INSTALL_CINDER` is set to `yes`.
 > Cinder Backup is only deployed if `cinder.ENABLE_CINDER_BACKUP` is set to `yes`, and requires `cinder.backup.DRIVER` to be set.
 
-### `cinder`
 
 | Key | Default | Description |
 |---|---|---|
 | `ENABLE_CINDER_BACKUP` | `no` | Enable the Cinder Backup service for Cinder volumes. |
-| `ENABLED_BACKENDS` | `lvm` | List of active Cinder volume backends. |
+| `ENABLED_BACKENDS` | `lvm-1` | List of enabled Cinder backend identifiers. Each entry must reference a backend defined under `cinder.backends.<backend>`. |
 | `DEFAULT_VOLUME_TYPE` | `iscsi` | Default Cinder volume type used when no volume type is explicitly specified. |
 
-### `cinder.backends.lvm`
+> [!NOTE]
+> `ENABLED_BACKENDS` contains **backend identifiers**, not driver types.
+> For example, `lvm-1`, `lvm-2`, and `nfs-1` are valid backend identifiers.
+> The actual backend driver is specified by the `DRIVER` option under each backend definition.
+
+### `cinder.backends.<backend>`
+
+Each entry in `ENABLED_BACKENDS` must have a corresponding configuration section under `cinder.backends`.
+
+Example:
+
+```yaml
+cinder:
+  ENABLED_BACKENDS:
+    - lvm-1
+    - lvm-2
+    - nfs-1
+
+  backends:
+    lvm-1:
+      DRIVER: lvm
+      BACKEND_NAME: lvm-1
+      VOLUME_TYPE_NAME: iscsi
+
+    lvm-2:
+      DRIVER: lvm
+      BACKEND_NAME: lvm-2
+      VOLUME_TYPE_NAME: iscsi-2
+
+    nfs-1:
+      DRIVER: nfs
+      BACKEND_NAME: nfs-1
+      VOLUME_TYPE_NAME: nfs
+```
+
+ The `<backend>` identifier must be unique within `ENABLED_BACKENDS`.\
+ The `DRIVER` option determines which backend-specific configuration is required.
+
+### LVM backend
+
+ The following options apply when `DRIVER` is set to `lvm`.
+
+#### `cinder.backends.<backend>` with `DRIVER: lvm`
 
 | Key | Default | Description |
-|---|---|---|
-| `BACKEND_NAME` | `lvm` | Backend identifier used by Cinder and referenced by volume types. |
+| --- | --- | --- |
+| `DRIVER` | `lvm` | Cinder volume backend driver. Must be set to `lvm` for an LVM backend. |
+| `BACKEND_NAME` | — | Unique backend identifier used by Cinder and referenced by the corresponding volume type. |
 | `VOLUME_TYPE_NAME` | `iscsi` | Cinder volume type associated with this backend. |
-| `VOLUME_GROUP` | `cinder-volumes` | Name of the LVM volume group. |
-| `PHYSICAL_VOLUME` | — | Path to a real block device to use as LVM backend (e.g. `/dev/sdb`). If set, the loopback settings below are ignored. |
-| `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Loopback device path (used only if `PHYSICAL_VOLUME` is not set).
+| `VOLUME_GROUP` | `cinder-volumes` | Name of the LVM volume group used by this backend. |
+| `PHYSICAL_VOLUME` | — | Path to a real block device to use as the LVM physical volume, for example `/dev/sdb`. If set, loopback storage configuration is ignored. |
+| `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Initial/default loopback device path used when `PHYSICAL_VOLUME` is not configured. |
 | `CINDER_VOLUME_LVM_IMAGE_FILE_PATH` | `/var/lib/cinder/cinder-volumes.img` | Path of the loopback image file on disk. |
 | `CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the loopback image in GB. |
-| `TARGET_IP_ADDRESS` | — | IP address of the iSCSI target (defaults to `network.HOST_IP` if empty). |
-| `VOLUME_CLEAR` | `zero` | Volume clearing strategy: `zero`, `shred`, `none`. |
-| `VOLUME_CLEAR_SIZE` | `1` | Amount of data to clear in MB (`0` = entire volume). |
+| `TARGET_IP_ADDRESS` | — | IP address used by the iSCSI target. If empty, `network.HOST_IP` is used. |
+| `VOLUME_CLEAR` | `zero` | Volume clearing strategy: `zero`, `shred`, or `none`. |
+| `VOLUME_CLEAR_SIZE` | `1` | Amount of data to clear in MB. `0` clears the entire volume. |
+
 > [!NOTE]
-> The configured `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` is used as the initial/default loop device path. After a reboot, the actual loop device may be different. The `cinder-loopback` service automatically re-attaches the image to an available loop device. See [Loopback Storage Persistence](#loopback-storage-persistence) for details.
+>  Multiple LVM backends are supported.\
+>  Each backend must have its own `BACKEND_NAME` and `VOLUME_GROUP`.\
+>  When loopback storage is used, each backend must also have its own loopback image and persistent loopback state.
 
-### `cinder.backends.nfs`
+Example:
 
-| Key | Default | Description |
-|---|---|---|
-| `BACKEND_NAME` | `nfs` | Backend identifier used by Cinder and referenced by volume types. |
+```yaml
+cinder:
+  ENABLED_BACKENDS:
+    - lvm-1
+    - lvm-2
+
+  DEFAULT_VOLUME_TYPE: iscsi
+
+  backends:
+    lvm-1:
+      DRIVER: lvm
+      BACKEND_NAME: lvm-1
+      VOLUME_TYPE_NAME: iscsi
+      VOLUME_GROUP: cinder-volumes
+      TARGET_IP_ADDRESS: 192.168.1.10
+      VOLUME_CLEAR: zero
+      VOLUME_CLEAR_SIZE: 1
+
+    lvm-2:
+      DRIVER: lvm
+      BACKEND_NAME: lvm-2
+      VOLUME_TYPE_NAME: iscsi-2
+      VOLUME_GROUP: cinder-volumes-2
+      TARGET_IP_ADDRESS: 192.168.1.10
+      VOLUME_CLEAR: zero
+      VOLUME_CLEAR_SIZE: 1
+```
+
+ > [!NOTE]
+>  When a loopback backend is used, the configured `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH`\
+>  is only the initial/default loop device path.\
+>  After a reboot, the actual loop device may be different.\
+>  The Cinder loopback service automatically re-attaches the configured image to an available loop device.
+>
+>  Each loopback LVM backend uses its own image and persistent loopback state.\
+>  See Loopback Storage Persistence for details.
+
+ ### NFS backend
+
+ The following options apply when `DRIVER` is set to `nfs`.
+
+ #### `cinder.backends.<backend>` with `DRIVER: nfs`
+
+ | Key | Default | Description |
+| --- | --- | --- |
+| `DRIVER` | `nfs` | Cinder volume backend driver. Must be set to `nfs` for an NFS backend. |
+| `BACKEND_NAME` | `nfs` | Unique backend identifier used by Cinder and referenced by the corresponding volume type. |
 | `VOLUME_TYPE_NAME` | `nfs` | Cinder volume type associated with this backend. |
-| `USE_EXTERNAL_SHARE` | `no` | Use an existing NFS share provided by an external NFS server |
+| `USE_EXTERNAL_SHARE` | `no` | Use an existing NFS share provided by an external NFS server. |
 | `NFS_SHARE` | — | NFS export used to store Cinder volume files. |
-| `MOUNT_POINT_BASE` | `/var/lib/cinder/mnt` | Local directory where the NFS share is mounted..
-| `MOUNT_OPTIONS` | - | Optional mount options passed to the NFS mount command. |
-| `NFS_SPARSED_VOLUMES` | `sparse` | Controls how NFS volume files are allocated. (sparse/thick) |
+| `MOUNT_POINT_BASE` | `/var/lib/cinder/mnt` | Local directory where the NFS share is mounted. |
+| `MOUNT_OPTIONS` | — | Optional mount options passed to the NFS mount command. |
+| `NFS_SPARSED_VOLUMES` | `sparse` | Controls how NFS volume files are allocated: `sparse` or `thick`. |
 | `NFS_USED_RATIO` | `0.95` | Maximum fraction of the reported NFS capacity that Cinder can allocate. |
 | `NFS_OVERSUB_RATIO` | `1.0` | Maximum over-subscription ratio for the NFS backend. |
-| `ENABLE_SNAPSHOTS` | `yes` | Enable or disable Cinder volume snapshot support.. |
+| `ENABLE_SNAPSHOTS` | `yes` | Enable or disable Cinder volume snapshot support. |
+
+Multiple NFS backends can be configured using different backend identifiers.
+
+**Example:**
+```yaml
+cinder:
+  ENABLED_BACKENDS:
+    - nfs-1
+    - nfs-2
+
+  backends:
+    nfs-1:
+      DRIVER: nfs
+      BACKEND_NAME: nfs-1
+      VOLUME_TYPE_NAME: nfs
+      USE_EXTERNAL_SHARE: no
+      NFS_SHARE: 192.168.1.20:/export/cinder-volumes-1
+      MOUNT_POINT_BASE: /var/lib/cinder/mnt/nfs-1
+      NFS_SPARSED_VOLUMES: sparse
+      NFS_USED_RATIO: 0.95
+      NFS_OVERSUB_RATIO: 1.0
+      ENABLE_SNAPSHOTS: yes
+
+    nfs-2:
+      DRIVER: nfs
+      BACKEND_NAME: nfs-2
+      VOLUME_TYPE_NAME: nfs-2
+      USE_EXTERNAL_SHARE: yes
+      NFS_SHARE: 192.168.1.21:/export/cinder-volumes-2
+      MOUNT_POINT_BASE: /var/lib/cinder/mnt/nfs-2
+      NFS_SPARSED_VOLUMES: sparse
+      NFS_USED_RATIO: 0.95
+      NFS_OVERSUB_RATIO: 1.0
+      ENABLE_SNAPSHOTS: yes
+```
+
+ ### Backend and volume type relationship
+
+ Every enabled backend must define a unique `BACKEND_NAME` and `VOLUME_TYPE_NAME`.
+
+ The `DEFAULT_VOLUME_TYPE` must match one of the configured backend volume types.
+
+**Example:**
+```yaml
+cinder:
+  ENABLED_BACKENDS:
+    - lvm-1
+    - lvm-2
+
+  DEFAULT_VOLUME_TYPE: iscsi
+
+  backends:
+    lvm-1:
+      DRIVER: lvm
+      BACKEND_NAME: lvm-1
+      VOLUME_TYPE_NAME: iscsi
+      VOLUME_GROUP: cinder-volumes
+
+    lvm-2:
+      DRIVER: lvm
+      BACKEND_NAME: lvm-2
+      VOLUME_TYPE_NAME: iscsi-2
+      VOLUME_GROUP: cinder-volumes-2
+```
+
+In this example:
+
+- `iscsi` is associated with `lvm-1`.
+- `iscsi-2` is associated with `lvm-2`.
+- `iscsi` is the default volume type.
+
+> [!WARNING]
+> `BACKEND_NAME` values and `VOLUME_TYPE_NAME` values must be unique across all enabled Cinder backends.
 
 ### `cinder.backup`
 
