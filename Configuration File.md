@@ -1021,12 +1021,13 @@ In this example:
 cinder:
 
   ENABLED_BACKENDS:
-  - lvm
+  - lvm-1
 
   DEFAULT_VOLUME_TYPE: iscsi
 
-  lvm:
-    BACKEND_NAME: "lvm"
+  lvm-1:
+    BACKEND_NAME: "lvm-1"
+    DRIVER: "lvm"
     VOLUME_TYPE_NAME: "iscsi"
 
     CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH: /dev/loop0
@@ -1043,10 +1044,11 @@ cinder:
 ```yaml
 cinder:
   ENABLED_BACKENDS:
-  - lvm
+  - lvm-1
   DEFAULT_VOLUME_TYPE: iscsi
-  lvm:
-    BACKEND_NAME: "lvm"
+  lvm-1:
+    BACKEND_NAME: "lvm-1"
+    DRIVER: "lvm"
     VOLUME_TYPE_NAME: "iscsi"
 
     PHYSICAL_VOLUME: /dev/sdb
@@ -1064,12 +1066,13 @@ cinder:
   ENABLE_CINDER_BACKUP: yes
 
   ENABLED_BACKENDS:
-  - lvm
+  - lvm-1
 
   DEFAULT_VOLUME_TYPE: iscsi
 
-  lvm:
-    BACKEND_NAME: "lvm"
+  lvm-1:
+    BACKEND_NAME: "lvm-1"
+    DRIVER: "lvm"
     VOLUME_TYPE_NAME: "iscsi"
 
     PHYSICAL_VOLUME: /dev/sdb
@@ -1095,12 +1098,13 @@ cinder:
   ENABLE_CINDER_BACKUP: yes
 
   ENABLED_BACKENDS:
-  - lvm
+  - lvm-1
   
   DEFAULT_VOLUME_TYPE: iscsi
 
-  lvm:
-    BACKEND_NAME: "lvm"
+  lvm-1:
+    BACKEND_NAME: "lvm-1"
+    DRIVER: "lvm"
     VOLUME_TYPE_NAME: "iscsi"
 
     PHYSICAL_VOLUME: /dev/sdb
@@ -1113,11 +1117,11 @@ cinder:
     DRIVER: nfs
     drivers:
       nfs:
+        USE_EXTERNAL_SHARE: no
         NFS_SHARE: 192.168.1.100:/export/cinder-backups
         MOUNT_POINT_BASE: /var/lib/cinder/cinder/backup
     COMPRESSION_ALGORITHM: zlib
     BACKUP_WORKERS: 1
-
 ```
 
 ---
