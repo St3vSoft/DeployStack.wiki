@@ -869,14 +869,8 @@ cinder:
       VOLUME_CLEAR_SIZE: 1
 ```
 
- > [!NOTE]
->  When a loopback backend is used, the configured `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH`\
->  is only the initial/default loop device path.\
->  After a reboot, the actual loop device may be different.\
->  The Cinder loopback service automatically re-attaches the configured image to an available loop device.
->
->  Each loopback LVM backend uses its own image and persistent loopback state.\
->  See Loopback Storage Persistence for details.
+> [!NOTE]
+> `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` is not guaranteed to remain stable across reboots. The loop device may be reassigned by the kernel, so services using loopback-backed storage should dynamically identify and re-attach their backing image. See [Loopback Storage Persistence](#loopback-storage-persistence) for details.
 
  ### NFS backend
 
@@ -933,11 +927,11 @@ cinder:
       ENABLE_SNAPSHOTS: yes
 ```
 
- ### Backend and volume type relationship
+### Backend and volume type relationship
 
- Every enabled backend must define a unique `BACKEND_NAME` and `VOLUME_TYPE_NAME`.
+Every enabled backend must define a unique `BACKEND_NAME` and `VOLUME_TYPE_NAME`.
 
- The `DEFAULT_VOLUME_TYPE` must match one of the configured backend volume types.
+The `DEFAULT_VOLUME_TYPE` must match one of the configured backend volume types.
 
 **Example:**
 ```yaml
