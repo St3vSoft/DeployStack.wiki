@@ -90,7 +90,7 @@ Mounting works the same way described in the [LVM backend](Manila-LVM-Backend#Ma
 >
 >  This is particularly important for the Manila generic backend: if a service instance remains in the `SHUTOFF` state, the NFS/CIFS shares exported by that instance will be unavailable until the instance itself is restarted; otherwise, they might remain stuck in the `ensuring` state following a reboot.
 >
->  If standard tenant instances are also present on the same compute nodes, please note that this Nova option applies to all instances on the node that were running before the reboot—not just Manila service instances, since this is a single-node deployment.
+>  If standard tenant instances are also present on the same compute nodes, please note that this Nova option applies to all instances on the node that were running prior to the restart—not just the Manila service instances, given that this is a single-node deployment.
 
 ---
 
