@@ -72,6 +72,26 @@ Mounting works the same way described in the [LVM backend](Manila-LVM-Backend#Ma
 > sudo mount -t cifs //10.0.0.0/share_name /mnt/manila-share -o username=root,password=
 > ```
 
+
+> [!WARNING]
+>  **Service instance lifecycle and host reboots**
+>
+>  Since each Manila service instance is a standard Nova VM, it is subject to the same lifecycle as any other Nova instance. If the compute node hosting a service instance reboots, the service instance is temporarily stopped and must be restarted once the compute node comes back online.
+>
+>  To automatically restore service instances that were running prior to the compute node reboot, DeployStack automatically enables the following option on the compute node:
+>
+>
+> ```ini
+> [DEFAULT]
+> resume_guests_state_on_host_boot = true
+> ```
+>
+>  This option restores only those guest instances that were running before the host rebooted. Instances that were already in the `SHUTOFF` state prior to the reboot are not automatically started.
+>
+>  This is particularly important for the Manila generic backend: if a service instance remains in the `SHUTOFF` state, the NFS/CIFS shares exported by that instance will be unavailable until the instance itself is restarted; otherwise, they might remain stuck in the `ensuring` state following a reboot.
+>
+>  If standard tenant instances are also present on the same compute nodes, please note that this Nova option applies to all instances on the node that were running before the reboot—not just Manila service instances, since this is a single-node deployment.
+
 ---
 
 *For issues or contributions, visit the [project repository](https://github.com/St3vSoft/DeployStack).*
