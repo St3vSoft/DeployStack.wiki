@@ -127,14 +127,14 @@ dpkg -l | grep -E 'python3-(openstackclient|cliff|osc-lib|openstacksdk)'
 
 #### Compatibility Summary
 
-| Component | Ubuntu 24.04 / Noble | OpenStack 2026.1 / Gazpacho | Result |
-|---|---|---|---|
-| python-openstackclient | Older distribution version | Newer release required | Version mismatch |
-| cliff | Distribution version | Newer version required | Potential incompatibility |
-| osc-lib | Distribution version | Newer version/API may be required | Potential incompatibility |
-| openstacksdk | Distribution version | Newer version required | Potential incompatibility |
-| Ubuntu 24.04 | Supported | Supported | Compatible |
-| DeployStack | Dedicated venv in `/opt/openstackclient-venv` | Gazpacho requirements | Compatible |
+| Component | Ubuntu 24.04 / Noble | OpenStack 2025.2 / Flamingo | OpenStack 2026.1 / Gazpacho | Result |
+|---|---|---|---|---|
+| `python-openstackclient` | Older distribution version | Newer release required | Newer release required | Version mismatch |
+| `cliff` | Distribution version | Newer version required | Newer version required | Potential incompatibility |
+| `osc-lib` | Distribution version | Newer version/API may be required | Newer version/API may be required | Potential incompatibility |
+| `openstacksdk` | Distribution version | Newer version required | Newer version required | Potential incompatibility |
+| Ubuntu 24.04 | Supported | Supported | Supported | Compatible |
+| DeployStack | Dedicated venv in `/opt/openstackclient-venv` | Flamingo requirements | Gazpacho requirements | Compatible |
 
 #### References
 
