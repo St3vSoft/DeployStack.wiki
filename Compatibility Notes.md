@@ -26,11 +26,9 @@ The relevant sections are also linked from the **Deployment Guide** where a know
 
 #### Problem
 
-Ubuntu 24.04 (Noble) provides `python3-openstackclient` through the standard
-APT repositories. However, the version available in Noble may be older than
-the OpenStack client version required by OpenStack 2026.1 (Gazpacho).
+Ubuntu 24.04 (Noble) provides `python3-openstackclient` through the standard APT repositories. However, the version available in Noble may be older than the version required or recommended for OpenStack 2025.2 (Flamingo) and OpenStack 2026.1 (Gazpacho).
 
-Gazpacho uses a newer OpenStack client stack, including newer versions of:
+Gazpacho and Flamingo uses a newer OpenStack client stack, including newer versions of:
 
 - `python-openstackclient`
 - `cliff`
@@ -41,7 +39,7 @@ As a result, installing `python3-openstackclient` directly from APT may
 result in an incompatible set of Python dependencies.
 
 > **Important:** This is not a general incompatibility between Ubuntu 24.04
-> and OpenStack 2026.1. The issue is specifically related to the versions of
+> and OpenStack 2025.2/2026.1. The issue is specifically related to the versions of
 > the OpenStack client and its dependencies provided by the Ubuntu
 > repositories.
 
@@ -83,7 +81,7 @@ virtual environment**, isolated from the system Python:
 3. A virtual environment is created in `/opt/openstackclient-venv`.
 4. `pip` is upgraded inside the venv.
 5. `python-openstackclient` is installed in the venv at the version pinned
-   for the release (for Gazpacho: `9.0.0`).
+   for the release (for Gazpacho: `9.0.0`, for Flamingo: `8.0.0`).
 6. `/usr/local/bin/openstack` is created as a symlink to
    `/opt/openstackclient-venv/bin/openstack`, so the `openstack` command is
    available system-wide.
@@ -94,7 +92,7 @@ Ubuntu 24.04
     ├── System Python (untouched)
     │
     └── /opt/openstackclient-venv
-            ├── python-openstackclient 9.0.0
+            ├── python-openstackclient 8.0.0/9.0.0
             ├── cliff
             ├── osc-lib
             ├── openstacksdk
@@ -144,6 +142,158 @@ dpkg -l | grep -E 'python3-(openstackclient|cliff|osc-lib|openstacksdk)'
 - OpenStack 2026.1 (Gazpacho) release information
 - python-openstackclient release information
 - Launchpad issue related to python-openstackclient and osc-lib
+
+### Ubuntu 24.04 Noble — OpenStack Flamingo WSGI Configuration Compatibility
+
+ #### Problem
+
+ Ubuntu 24.04 (Noble) supports OpenStack 2025.2 (Flamingo) through the Ubuntu Cloud Archive. However, some Flamingo packages may contain Apache WSGI configurations that reference WSGI scripts which are no longer provided at the expected path.
+
+ For example, the Keystone Apache configuration may reference:
+
+```
+WSGIScriptAlias / /usr/bin/keystone-wsgi-public
+```
+
+ while the installed Keystone package provides the WSGI application at:
+
+```
+/usr/lib/python3/dist-packages/keystone/wsgi/api.py
+```
+
+ As a result, the Keystone API endpoint may fail to start correctly when Apache attempts to load the non-existent WSGI script.
+
+ > **Important:** This is not a general incompatibility between Ubuntu 24.04\
+>  and OpenStack 2025.2 (Flamingo). The issue is specifically related to\
+>  the WSGI entry point and Apache configuration provided by the affected\
+>  package.
+
+ #### Symptoms
+
+ The issue becomes visible when Apache attempts to start or load the Keystone\
+ WSGI application.
+
+ Typical symptoms include:
+
+ - Keystone API endpoint not being available
+- Apache failing to load the Keystone WSGI application
+- errors referring to `/usr/bin/keystone-wsgi-public`
+- `File does not exist` or `Permission denied` errors in the Apache logs
+- Keystone requests failing because the API endpoint is not active
+
+ The Apache error log may contain errors related to the WSGI script or access\
+ to the Keystone WSGI module.
+
+ #### Root Cause
+
+ The Flamingo Keystone package uses the Python module-based WSGI application:
+
+```
+/usr/lib/python3/dist-packages/keystone/wsgi/api.py
+```
+
+ while the Apache configuration may still reference the legacy WSGI script:
+
+```
+/usr/bin/keystone-wsgi-public
+```
+
+ In addition, Apache must explicitly be granted access to the directory\
+ containing the WSGI application:
+
+```
+<Directory /usr/lib/python3/dist-packages/keystone/wsgi>
+    Require all granted
+</Directory>
+```
+
+ Without this directory permission, Apache may report a `Permission denied`\
+ error even when the correct WSGI application path is configured.
+
+ #### DeployStack Fix
+
+ DeployStack automatically checks and patches the Keystone Apache WSGI\
+ configuration when the affected configuration is detected.
+
+ The following configuration is used:
+
+```
+WSGIScriptAlias / /usr/lib/python3/dist-packages/keystone/wsgi/api.py
+
+<Directory /usr/lib/python3/dist-packages/keystone/wsgi>
+    Require all granted
+</Directory>
+```
+
+ The patch is **idempotent**:
+
+ 1. If `WSGIScriptAlias` still points to `/usr/bin/keystone-wsgi-public`,\
+    it is replaced with the installed module-based WSGI application.
+2. If the required `<Directory>` configuration is missing, it is added.
+3. If the configuration is already correct, no changes are made.
+
+ This allows DeployStack to work with both the affected package version and\
+ future package versions where the configuration may already be corrected.
+
+ #### Manual Action
+
+ No manual action is required when the deployment is performed through\
+ DeployStack.
+
+ For troubleshooting, verify the installed WSGI application:
+
+```
+ls -l /usr/lib/python3/dist-packages/keystone/wsgi/api.py
+```
+
+ Check the Apache configuration:
+
+```
+grep -E 'WSGIScriptAlias|keystone/wsgi|Require all granted' \
+    /etc/apache2/sites-enabled/keystone.conf
+```
+
+ The expected configuration is:
+
+```
+WSGIScriptAlias / /usr/lib/python3/dist-packages/keystone/wsgi/api.py
+
+<Directory /usr/lib/python3/dist-packages/keystone/wsgi>
+    Require all granted
+</Directory>
+```
+
+ Then verify the Apache configuration:
+
+```
+apachectl configtest
+systemctl status apache2
+```
+
+ The Keystone API endpoint can then be tested with:
+
+```
+openstack endpoint list
+```
+
+ #### Compatibility Summary
+
+ | Component | Ubuntu 24.04 / Noble | OpenStack 2025.2 / Flamingo | Result |
+| --- | --- | --- | --- |
+| Keystone WSGI application | Package-provided module | `/keystone/wsgi/api.py` | Compatible |
+| Apache WSGI configuration | May reference legacy script | Module-based WSGI application | Potential configuration mismatch |
+| `/usr/bin/keystone-wsgi-public` | May not be provided | Legacy entry point | Potential incompatibility |
+| Apache access to Keystone WSGI directory | Requires explicit permission | `<Directory> Require all granted` | Required |
+| Ubuntu 24.04 | Supported | Supported through UCA | Compatible |
+| DeployStack | Automatic WSGI configuration patch | Flamingo requirements | Compatible |
+
+#### References
+
+ - Ubuntu Cloud Archive documentation
+- OpenStack 2025.2 (Flamingo) release information
+- Keystone WSGI configuration and packaging
+- Launchpad issue related to the removal of the `keystone-wsgi-public`\
+   entry point
 
 ## Distribution / Host
 
