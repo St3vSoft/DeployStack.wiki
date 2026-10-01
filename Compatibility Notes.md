@@ -139,7 +139,7 @@ dpkg -l | grep -E 'python3-(openstackclient|cliff|osc-lib|openstacksdk)'
 #### References
 
 - Ubuntu 24.04 Noble python3-openstackclient package
-- OpenStack 2026.1 (Gazpacho) release information
+- OpenStack 2025.2 (Flamingo) / 2026.1 (Gazpacho) release information
 - python-openstackclient release information
 - Launchpad issue related to python-openstackclient and osc-lib
 
