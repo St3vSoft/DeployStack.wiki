@@ -419,7 +419,28 @@ Used only when `BACKEND` is set to `generic`.
 | `INTERFACE_DRIVER` | Network interface driver for service instances (e.g. `manila.network.linux.interface.OVSInterfaceDriver`). |
 | `CONNECT_SHARE_SERVER_TO_TENANT_NETWORK` | Whether to attach the share server directly to the tenant network (`yes`/`no`). |
 | `service_networks` | List of Neutron networks used for Manila service instances (`name` + `neutron_network`). |
+| `SERVICE_IMAGE_AUTHENTICATION.AUTH_METHOD` | Authentication method used by Manila to access service instances (`ssh_key` / `password`). |
+| `SERVICE_IMAGE_AUTHENTICATION.SERVICE_INSTANCE_USER` | Username used by Manila to authenticate to service instances. |
+| `SERVICE_IMAGE_AUTHENTICATION.SERVICE_INSTANCE_PASSWORD` | Password used by Manila when `AUTH_METHOD` is set to `password`. |
+| `SERVICE_IMAGE_AUTHENTICATION.SERVICE_INSTANCE_PRIVATE_KEY` | Path to the private SSH key used by Manila to authenticate to service instances when `AUTH_METHOD` is set to `ssh_key`. |
+| `SERVICE_IMAGE_AUTHENTICATION.SERVICE_INSTANCE_PUBLIC_KEY` | Path to the public SSH key corresponding to `SERVICE_INSTANCE_PRIVATE_KEY`, used by Manila when configuring SSH key-based authentication. |
 | `SERVICE_INSTANCE_FLAVOR` | Nova flavor used for Manila service instances: `NAME`, `ID`, `RAM`, `VCPUS`, `DISK`. |
+
+> [!WARNING]
+> SSH key authentication may occasionally fail when Manila uses the Generic Driver, even when the configured key works correctly with a manual SSH connection. In particular, Manila's SSH connection handling may report key-related or connection errors while deploying share instances.
+>
+>  If share deployment fails when using `AUTH_METHOD: "ssh_key"` and the SSH key configuration has been verified, it is recommended to switch the authentication method to `password`:
+>
+>
+> ```yaml
+> SERVICE_IMAGE_AUTHENTICATION:
+>     AUTH_METHOD: "password"
+>     SERVICE_INSTANCE_USER: "manila"
+>     SERVICE_INSTANCE_PASSWORD: "manila"
+> ```
+>
+>  This provides an alternative authentication method when SSH key-based authentication is not working reliably in the Manila deployment.
+
 
 ### `manila.backends.lvm`
 
