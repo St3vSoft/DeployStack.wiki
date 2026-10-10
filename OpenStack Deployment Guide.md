@@ -45,13 +45,15 @@ Create a new file in `/etc/network/interfaces.d/network` to configure your inter
 auto lo
 iface lo inet loopback
 
-auto-hotplug <interface-name>
+auto <interface-name>
 iface <interface-name> inet static
     address <your-ip>
     netmask <your-netmask>
     gateway <your-gateway>
     dns-nameservers <dns-servers> # Example: 8.8.8.8 1.1.1.1
 ```
+
+#### ⚠️ Some Warnings
 
 > [!WARNING]
 > - This configuration assumes Ethernet interfaces. For other types of interfaces, adapt the configuration to match your environment.
@@ -61,6 +63,19 @@ iface <interface-name> inet static
 > source /etc/network/interfaces.d/*
 > ```
 > This ensures that all configuration files in `/etc/network/interfaces.d/` are applied at startup.
+
+> [!WARNING]
+> **Slow boot with `auto`:** on some systems, declaring the interface with `auto` makes the `networking` service very slow at startup, because it waits for the interface to come up (e.g. waiting for link or DHCP) before continuing the boot process. If you notice this, use `allow-hotplug` instead of `auto` for that interface:
+>
+> ```text
+> # Instead of:
+> auto <interface-name>
+>
+> # Use:
+> allow-hotplug <interface-name>
+> ```
+>
+> With `allow-hotplug`, the interface is configured as soon as the kernel detects it, without blocking the boot. Keep `auto lo` for the loopback interface.
 
 ---
 
@@ -113,6 +128,9 @@ This creates a pre-compiled file `openstack-config-xxxx.yaml` in the current dir
 ```bash
 deploystack deploy --config-file openstack-config-xxxx.yaml
 ```
+
+> [!WARNING]
+> If your system has snap packages installed, review the loop device values in the generated configuration before deploying. See [Loopback device race conditions on storage nodes](#loopback-devices-on-storage-nodes-race-conditions).
 
 ---
 
@@ -203,6 +221,41 @@ ls /root/net-backup/
 | Fully Automatic | `deploy --allinone`                                          | Fastest setup                              |
 | Semi-Automatic  | `deploy --allinone --generate-only` → `deploy --config-file` | Review or tweak settings before deployment |
 | Fully Manual    | `generate-config` → edit → `deploy --config-file`            | Full control over parameters               |
+
+---
+
+
+### Deployment Warnings
+
+We recommend consulting this section to review certain deployment warnings before proceeding.
+
+#### Loopback device race conditions on storage nodes
+
+When you start an All-In-One deployment without reviewing the generated YAML, DeployStack assigns the **first available loop device** to the `[SERVICE]_VOLUME_LVM_IMAGE_FILE_PATH` parameter (for Cinder and Manila). However, before the LVM installation completes, that loop device may be claimed by a **snap-managed application**. When DeployStack then tries to attach the sparse disk image to it, the device is already in use and **the deployment fails**.
+
+> [!WARNING]
+> This is most likely on Ubuntu-based systems with snap packages installed, and when using Path 1 (`--allinone`) or Path 2 without checking the generated file.
+
+**Solution:** before deploying, edit the configuration file and change the `/dev/loopX` value of the `[SERVICE]_VOLUME_LVM_IMAGE_FILE_PATH` parameters (see the [Configuration File Reference](Configuration-File)) to a much higher number, so the device stays free for the whole deployment:
+
+```yaml
+# Example: `losetup -f` returned /dev/loop8, so start from /dev/loop13
+CINDER_VOLUME_LVM_IMAGE_FILE_PATH: /dev/loop13
+MANILA_VOLUME_LVM_IMAGE_FILE_PATH: /dev/loop14
+```
+
+> [!TIP]
+> To choose the loop device numbers, run `losetup -f` to find the first free one (e.g. `/dev/loop8`), then add **5** as a safety margin (`/dev/loop13`). If you have multiple LVM backends (e.g. several Cinder backends), assign each one a **different, consecutive** number (`/dev/loop13`, `/dev/loop14`, ...), making sure there are no duplicates.
+
+> [!NOTE]
+> After a reboot, the loopback service installed at the end of the deployment reassigns the loop device to the first available slot, so this change only matters during the deploy.
+
+#### Compatibility notes
+
+When deploying OpenStack on different Ubuntu releases and Debian distros, you may encounter compatibility issues. Most of them are **fixed automatically during deployment**, but some releases may require manual attention or have known limitations.
+
+> [!NOTE]
+> Before deploying, check the [Compatibility Notes](https://github.com/St3vSoft/DeployStack/wiki/Compatibility-Notes) page for known issues and workarounds specific to your Ubuntu release.
 
 ---
 
