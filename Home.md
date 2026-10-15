@@ -4,7 +4,19 @@
 
 Welcome to the **DeployStack** wiki!
  
-**DeployStack** is a new utility designed to simplify the deployment of OpenStack on a single node. It's an all-in-one solution, inspired by Microstack but more versatile and improved, designed for developers, testers, or anyone who wants to experiment with OpenStack without the hassle of multi-node deployment.
+> **Pure bare-metal OpenStack on Debian & Ubuntu. No Snaps, no containers, no friction.**
+
+DeployStack is a single-node, zero-touch orchestrator designed for system engineers who want a fast, deterministic, and 100% native OpenStack installation.
+
+---
+
+### Why DeployStack?
+
+* **Zero Abstractions:** Forget MicroStack or Kolla. DeployStack installs native packages directly on the OS.
+* **Bleeding-Edge on LTS:** Effortlessly run modern OpenStack releases (like Gazpacho) on Ubuntu LTS with built-in hotpatching.
+* **Full-Stack Out of the Box:** Pre-configured Nova Compute, OVN Virtual Networking, and Cinder/Manila LVM storage.
+* **Idempotent CLI:** Run `deploystack deploy` anytime — it checks state before touching resources.
+
  
 It represents an evolution of the previous utility, which was entirely written in shell script and positioned as a lightweight alternative to Devstack. While the old version exposed most service configurations in a "dirty" but transparent way, DeployStack focuses on **automation, clarity, and flexibility**, making it easier to deploy and manage OpenStack components without diving into low-level configuration files.
  
