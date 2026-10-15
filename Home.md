@@ -2,6 +2,13 @@
 
 ![alt text](deploystack_banner.png)
 
+<p align="center">
+  <a href="#-supported-distributions--openstack-releases"><img src="https://img.shields.io/badge/OS-Debian_%7C_Ubuntu-blueviolet?style=for-the-badge&logo=debian" alt="OS Support"></a>
+  <a href="#-architecture--key-innovations"><img src="https://img.shields.io/badge/Architecture-100%25_Bare--Metal-success?style=for-the-badge" alt="Bare Metal"></a>
+  <a href="#-key-features"><img src="https://img.shields.io/badge/Deploy-Zero--Touch-orange?style=for-the-badge" alt="Zero Touch"></a>
+  <a href="https://github.com/your-repo/deploystack/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
+</p>
+
 Welcome to the **DeployStack** wiki!
  
 > **Pure bare-metal OpenStack on Debian & Ubuntu. No Snaps, no containers, no friction.**
