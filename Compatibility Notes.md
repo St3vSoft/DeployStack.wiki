@@ -299,6 +299,14 @@ openstack endpoint list
 
 ### Ubuntu 26.04 Resolute
 
+### OpenStack 2026.1 Gazpacho on Ubuntu 26.04 Resolute
+
+> **Note:** The issues below affect the **Gazpacho packages** shipped for
+> Ubuntu 26.04 Resolute. They are **not present with OpenStack 2026.2
+> (Hibiscus)**, even on the same Resolute host (via the Ubuntu Cloud Archive
+> pocket `resolute-updates/hibiscus`). DeployStack applies the workarounds
+> only when deploying Gazpacho on Resolute.
+
 #### `nova-novncproxy` failure — Python 3.14 / eventlet incompatibility
 
 **Problem**
@@ -344,6 +352,13 @@ None required during a DeployStack-managed deployment. For manual
 troubleshooting, confirm which interpreter `nova-novncproxy` is actually
 running under and check the pinned `cryptography` version inside the venv.
 
+**Status on Ubuntu 26.10**
+
+Not affected. The `eventlet` version shipped in 26.10 is compatible with
+the system Python, so `nova-novncproxy` runs natively and the dedicated
+Python 3.12 virtual environment and the `cryptography<43.0` pin are not
+used.
+
 ---
 
 #### Missing `network-vif-plugged` event — `neutron-api` `ProtectProc` hardening
@@ -381,6 +396,23 @@ None required during a DeployStack-managed deployment. If diagnosing
 manually, check both `neutron-api.service` and `neutron-rpc-server.service`
 status, and inspect the systemd unit's hardening settings (`ProtectProc`,
 related `Protect*` directives).
+
+**Status on Ubuntu 26.10**
+
+Not affected. The `neutron-api` unit no longer blocks the `/proc` access
+needed to deliver `network-vif-plugged` events, so the systemd override is
+not applied.
+
+---
+
+### Ubuntu 26.10
+
+No known compatibility issues at the time of writing. The workarounds
+required on Ubuntu 26.04 Resolute (`nova-novncproxy` / Python 3.14 and
+`eventlet`, `neutron-api` `ProtectProc` hardening) are **not required**.
+
+**Recommended for new deployments.** If you are planning a new OpenStack
+environment, use Ubuntu 26.10 to avoid the 26.04-specific workarounds.
 
 ---
 
