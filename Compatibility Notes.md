@@ -301,11 +301,20 @@ openstack endpoint list
 
 ### OpenStack 2026.1 Gazpacho on Ubuntu 26.04 Resolute
 
-> **Note:** The issues below affect the **Gazpacho packages** shipped for
-> Ubuntu 26.04 Resolute. They are **not present with OpenStack 2026.2
-> (Hibiscus)**, even on the same Resolute host (via the Ubuntu Cloud Archive
-> pocket `resolute-updates/hibiscus`). DeployStack applies the workarounds
-> only when deploying Gazpacho on Resolute.
+> **Compatibility note:** The issues documented in this section affect the
+> **Ubuntu Cloud Archive packages for OpenStack 2026.1 (Gazpacho) on Ubuntu
+> 26.04 Resolute**. They are not known to affect OpenStack 2026.2 (Hibiscus)
+> when deployed from the `resolute-updates/hibiscus` Ubuntu Cloud Archive
+> pocket.
+>
+> DeployStack applies the workarounds described below only when deploying
+> Gazpacho on Resolute. Deployments using Hibiscus should follow the standard
+> configuration without these Gazpacho-specific workarounds, provided
+> compatibility has been verified against the installed package versions.
+>
+> **Recommendation:** For new deployments on Ubuntu 26.04 Resolute, prefer
+> OpenStack 2026.2 (Hibiscus) when it meets your requirements, rather than
+> adopting Gazpacho and its release-specific workarounds.
 
 #### `nova-novncproxy` failure — Python 3.14 / eventlet incompatibility
 
