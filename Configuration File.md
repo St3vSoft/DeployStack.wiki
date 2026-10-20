@@ -172,7 +172,7 @@ Used only when `DRIVER` is set to `ovs`.
 | `CREATE_BRIDGES` | `yes` | Automatically create OVS bridges during deployment. |
 | `PUBLIC_BRIDGE_INTERFACE` | — | Physical network interface to attach to the public bridge (auto-detected with `--allinone`). |
 | `PUBLIC_BRIDGE` | `br-ex` | Name of the OVS bridge for the external/public network. |
-| `TUNNEL_BRIDGE` | `br-tun` | Name of the OVS bridge used for tunnel-based tenant networks (VXLAN/GRE). Required when using tunneling; not used for flat or VLAN networks. |
+| `TUNNEL_BRIDGE` | `br-tun` | Name of the OVS bridge used for tunnel-based tenant networks (VXLAN/GRE/Geneve). Required when using tunneling; not used for flat or VLAN networks. |
 | `TENANT_BRIDGE` | `br-tenant` | Name of the OVS bridge for the internal flat tenant network. Only used with the OVS driver — OVN manages tenant bridging on its own. |
 
 ### `neutron.ovn` — OVN-specific settings
@@ -196,8 +196,63 @@ Common to both OVS and OVN.
 
 | Key | Default | Description |
 |---|---|---|
-| `TYPE` | `geneve` | Tenant network type. OVN supports `geneve`, `vxlan`; OVS supports `flat`, `vlan`, `vxlan`. |
-| `VNI_RANGE` | `1:65536` | Range of VNI (Virtual Network Identifier) values. |
+| `TYPES` | `geneve` | List of enabled tenant network types. OVN supports `geneve`, `vxlan`, `vlan`; OVS supports `geneve`,`vxlan`, `vlan`. |
+| `VNI_RANGE` | `"1:65536"` | Range of VXLAN/Geneve Virtual Network Identifiers (VNI) available for tenant networks. Used when `TYPES` contains `geneve` or `vxlan`. |
+| `VLAN_RANGES` | `[]` | VLAN ranges available for tenant networks. Used when `TYPES` contains `vlan`. Leave empty otherwise. See [VLAN_RANGES entries](#vlan_ranges-entries). |
+| `networks` | see example | Tenant networks created automatically during deployment. See [networks entries](#networks-entries). |
+
+#### `VLAN_RANGES` entries
+
+Each entry maps a physical network name to a VLAN ID range and to the bridge that carries it:
+
+- OVS: `bridge_mappings = <physnet>:<bridge>`
+- OVN: `ovn-bridge-mappings = <physnet>:<bridge>`
+
+| Key | Description |
+|---|---|
+| `physnet` | Physical network name (e.g. `physnet-tenant`). |
+| `range` | VLAN ID range, `"<min>:<max>"` (e.g. `"100:199"`). |
+| `bridge` | Bridge carrying the physical network (e.g. `br-tenant`). |
+
+#### `networks` entries
+
+Tenant networks are created automatically during deployment, after Neutron and the `public` network.
+
+| Key | Required | Description |
+|---|---|---|
+| `name` | yes | Network name. |
+| `type` | yes | Network type. Must be one of the values enabled in `TYPES`. |
+| `physnet` | VLAN only | Physical network name; must match an entry in `VLAN_RANGES`. |
+| `segmentation_id` | VLAN only | VLAN ID; must fall within the matching `VLAN_RANGES` range. |
+| `subnet_cidr` | yes | Subnet CIDR (e.g. `10.0.0.0/24`). |
+| `gateway` | yes | Subnet gateway IP. |
+| `dns_servers` | no | List of DNS servers. |
+| `enable_dhcp` | no | Enable DHCP on the subnet. |
+| `router` | no | Router name. If set, a router is created with its gateway on the `public` provider network and an interface on this tenant network. Several networks can share the same router name. |
+
+#### Example
+
+```yaml
+neutron:
+  tenant_network:
+    TYPES:
+      - geneve
+
+    VNI_RANGE: "1:65536"
+    networks:
+      - name: "internal"
+        type: "geneve"
+
+        subnet_cidr: "10.0.0.0/24"
+        gateway: "10.0.0.1"
+        dns_servers:
+          - 8.8.8.8
+        enable_dhcp: true
+```
+
+> [!NOTE]
+> For each entry in `networks`, the subnet is created with the name `<name>_subnet`, where `<name>` is the network `name`. For example, the `internal` network gets a subnet named `internal_subnet`.
+> This name can be used as the value of `neutron.provider_networks.subnet.tenant_subnet`.
 
 ### `neutron.provider_networks` — Provider networks
 
@@ -208,6 +263,7 @@ Defines the physical network mappings for Neutron. Each entry represents a provi
 | `name` | Yes | Logical name of the provider network (e.g. `public`, `internal`). |
 | `type` | Yes | Network type. Supported values: `flat`, `vlan`, `local`. |
 | `bridge` | Required if `type != local` | OVS bridge to attach this network to (e.g. `br-eth2`). Must be omitted or ignored for `local` networks. |
+| `physnet` | - | Physical network `name` used in Neutron (physical_network) and in the bridge mappings. _Defaults to name if omitted_. |
 | `subnet` | Optional | Subnet definition for this network. See [subnet parameters](#provider-network-subnet-parameters) below. |
 
 #### Provider network subnet parameters
@@ -224,6 +280,7 @@ When `subnet` is defined, the following keys are supported:
 | `allow_dhcp` | Optional | Enable DHCP on this subnet. Accepted values: `yes` / `no` / `true` / `false`. Default: `yes`. |
 | `is_external` | Optional | Mark this network as external (used for floating IPs). Default: `no`. |
 | `attach_external_router` | Optional | Automatically attach this subnet to the external router. Default: `no`. |
+| `tenant_subnet` | Optional | The name of the subnet of a tenant network—defined in `tenant_network.networks` that will be connected to its router |
 
 > [!NOTE]
 > If `is_external: yes` and `attach_external_router: yes`, DeployStack automatically configures the internal router's external gateway to this network, making the floating IP addresses immediately operational.
@@ -316,8 +373,6 @@ neutron:
 > * **Mandatory Exclusions:** Do NOT include internal bridges managed automatically by Neutron/OVN (`br-int`, `br-tun`, `br-tenant`), nor the public/external bridge (`br-ex` / `PUBLIC_BRIDGE`), which is handled separately.
 > * **What to Include:** Define only custom provider bridges here (e.g., `br-test`, `br-storage`).
 > * **Connectivity Risk:** Each listed bridge will have its underlying port's IP configuration migrated to the bridge itself. Ensure the specified interface is **not the management interface (`HOST_MGMT_INTERFACE`)**, or you risk losing network connectivity to the host.
-> 
->
 
 
 ### `neutron.public_network` — External provider network settings
@@ -451,6 +506,7 @@ Used only when `BACKEND` is set to `lvm`.
 | `BACKEND_NAME` | Identifier for this backend. |
 | `SHARE_DRIVER` | Manila share driver class (`manila.share.drivers.lvm.LVMShareDriver`). |
 | `SHARE_EXPORT_IP` | Private IP address used to export shares (e.g. NFS/CIFS mount address). |
+| `SHARE_TENANT_NETWORK_CIDR` | Tenant network CIDR reachable by the Manila LVM backend. |
 | `samba.SAMBA_SERVER_USER` | Username for the Samba server (_used for CIFS shares_). |
 | `samba.SAMBA_SERVER_USER_PASSWORD` | Password for the Samba server user. |
 | `storage.SHARE_VOLUME_GROUP` | Name of the LVM volume group used for Manila shares. |
