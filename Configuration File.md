@@ -511,9 +511,9 @@ Used only when `BACKEND` is set to `lvm`.
 | `samba.SAMBA_SERVER_USER_PASSWORD` | Password for the Samba server user. |
 | `storage.SHARE_VOLUME_GROUP` | Name of the LVM volume group used for Manila shares. |
 | `storage.PHYSICAL_VOLUME` | Path to a real block device to use as LVM backend (e.g. `/dev/sdc`). If set, loopback settings below are ignored. |
-| `storage.MANILA_LVM_IMAGE_FILE_PATH` | Path of the loopback image file on disk (used only if `PHYSICAL_VOLUME` is not set). |
-| `storage.MANILA_LVM_IMAGE_SIZE_IN_GB` | Size of the loopback image in GB. |
-| `storage.MANILA_LVM_LOOP_PATH` | Loopback device path. |
+| `storage.loopback.MANILA_LVM_IMAGE_FILE_PATH` | Path of the loopback image file on disk (used only if `PHYSICAL_VOLUME` is not set). |
+| `storage.loopback.MANILA_LVM_IMAGE_SIZE_IN_GB` | Size of the loopback image in GB. |
+| `storage.loopback.MANILA_LVM_LOOP_PATH` | Loopback device path. |
 
 > [!NOTE]
 > `MANILA_LVM_LOOP_PATH` is not guaranteed to remain stable across reboots. The loop device may be reassigned by the kernel, so services using loopback-backed storage should dynamically identify and re-attach their backing image. See [Loopback Storage Persistence](#loopback-storage-persistence) for details.
@@ -563,9 +563,11 @@ manila:
 
       storage:
         SHARE_VOLUME_GROUP: manila-volumes
-        MANILA_LVM_IMAGE_FILE_PATH: /var/lib/manila/manila-volumes.img
-        MANILA_LVM_IMAGE_SIZE_IN_GB: 10
-        MANILA_LVM_LOOP_PATH: /dev/loop0
+
+        loopback:
+          MANILA_LVM_IMAGE_FILE_PATH: /var/lib/manila/manila-volumes.img
+          MANILA_LVM_IMAGE_SIZE_IN_GB: 10
+          MANILA_LVM_LOOP_PATH: /dev/loop0
 
   share_types:
     - name: default_share_type
@@ -612,9 +614,11 @@ manila:
 
       storage:
         SHARE_VOLUME_GROUP: manila-volumes
-        MANILA_LVM_IMAGE_FILE_PATH: /var/lib/manila/manila-volumes.img
-        MANILA_LVM_IMAGE_SIZE_IN_GB: 10
-        MANILA_LVM_LOOP_PATH: /dev/loop0
+
+        loopback:
+          MANILA_LVM_IMAGE_FILE_PATH: /var/lib/manila/manila-volumes.img
+          MANILA_LVM_IMAGE_SIZE_IN_GB: 10
+          MANILA_LVM_LOOP_PATH: /dev/loop0
 
   share_types:
     - name: default_share_type
@@ -678,6 +682,12 @@ manila:
         RAM: 1024
         VCPUS: 1
         DISK: 10
+
+      SERVICE_IMAGE_AUTHENTICATION:
+        AUTH_METHOD: "ssh_key"
+
+        SERVICE_INSTANCE_PRIVATE_KEY: "/etc/manila/ssh/id_manila"
+        SERVICE_INSTANCE_PUBLIC_KEY: "/etc/manila/ssh/id_manila.pub"
 
   share_types:
   - name: default_share_type
@@ -755,6 +765,12 @@ manila:
         RAM: 1024
         VCPUS: 1
         DISK: 10
+
+      SERVICE_IMAGE_AUTHENTICATION:
+        AUTH_METHOD: "ssh_key"
+
+        SERVICE_INSTANCE_PRIVATE_KEY: "/etc/manila/ssh/id_manila"
+        SERVICE_INSTANCE_PUBLIC_KEY: "/etc/manila/ssh/id_manila.pub"
         
   share_types:
   - name: default_share_type
@@ -1195,7 +1211,7 @@ cinder:
     storage:
       PHYSICAL_VOLUME: /dev/sdb
       VOLUME_GROUP: cinder-volumes
-      
+
     TARGET_IP_ADDRESS: ""
     VOLUME_CLEAR: zero
     VOLUME_CLEAR_SIZE: 1
