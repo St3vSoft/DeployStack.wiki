@@ -73,6 +73,7 @@ deploystack deploy [options]
 | `--manila-share-protocols {nfs,cifs} [...]` | `nfs` | One or more sharing protocols supported by Manila. |
 | `--manila-lvm-physical-volume <device>` | — | Physical volume to use for Manila LVM (e.g., `/dev/sdc`). *(mutually exclusive with `--manila-lvm-image-size-in-gb`)* |
 | `--manila-lvm-image-size-in-gb <size>` | `5` | Size of the Manila LVM image in GB. *(mutually exclusive with `--manila-lvm-physical-volume`)* |
+| `--manila-service-instance-auth-method` | `ssh_key` | Authentication method for Manila service instances (choices: password, ssh_key; default: ssh_key; *Generic backend only*) |
 
 #### Cinder Backup Options
 
