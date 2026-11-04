@@ -902,11 +902,11 @@ cinder:
 | `DRIVER` | `lvm` | Cinder volume backend driver. Must be set to `lvm` for an LVM backend. |
 | `BACKEND_NAME` | — | Unique backend identifier used by Cinder and referenced by the corresponding volume type. |
 | `VOLUME_TYPE_NAME` | `iscsi` | Cinder volume type associated with this backend. |
-| `VOLUME_GROUP` | `cinder-volumes` | Name of the LVM volume group used by this backend. |
-| `PHYSICAL_VOLUME` | — | Path to a real block device to use as the LVM physical volume, for example `/dev/sdb`. If set, loopback storage configuration is ignored. |
-| `CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Initial/default loopback device path used when `PHYSICAL_VOLUME` is not configured. |
-| `CINDER_VOLUME_LVM_IMAGE_FILE_PATH` | `/var/lib/cinder/cinder-volumes.img` | Path of the loopback image file on disk. |
-| `CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the loopback image in GB. |
+| `storage.VOLUME_GROUP` | `cinder-volumes` | Name of the LVM volume group used by this backend. |
+| `storage.PHYSICAL_VOLUME` | — | Path to a real block device to use as the LVM physical volume, for example `/dev/sdb`. If set, loopback storage configuration is ignored. |
+| `storage.loopback.CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH` | `/dev/loop0` | Initial/default loopback device path used when `PHYSICAL_VOLUME` is not configured. |
+| `storage.loopback.CINDER_VOLUME_LVM_IMAGE_FILE_PATH` | `/var/lib/cinder/cinder-volumes.img` | Path of the loopback image file on disk. |
+| `storage.loopback.CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB` | `5` | Size of the loopback image in GB. |
 | `TARGET_IP_ADDRESS` | — | IP address used by the iSCSI target. If empty, `network.HOST_IP` is used. |
 | `VOLUME_CLEAR` | `zero` | Volume clearing strategy: `zero`, `shred`, or `none`. |
 | `VOLUME_CLEAR_SIZE` | `1` | Amount of data to clear in MB. `0` clears the entire volume. |
@@ -931,7 +931,8 @@ cinder:
       DRIVER: lvm
       BACKEND_NAME: lvm-1
       VOLUME_TYPE_NAME: iscsi
-      VOLUME_GROUP: cinder-volumes
+      storage:
+        VOLUME_GROUP: cinder-volumes
       TARGET_IP_ADDRESS: 192.168.1.10
       VOLUME_CLEAR: zero
       VOLUME_CLEAR_SIZE: 1
@@ -940,7 +941,8 @@ cinder:
       DRIVER: lvm
       BACKEND_NAME: lvm-2
       VOLUME_TYPE_NAME: iscsi-2
-      VOLUME_GROUP: cinder-volumes-2
+      storage:
+        VOLUME_GROUP: cinder-volumes-2
       TARGET_IP_ADDRESS: 192.168.1.10
       VOLUME_CLEAR: zero
       VOLUME_CLEAR_SIZE: 1
@@ -965,8 +967,8 @@ cinder:
 | `MOUNT_POINT_BASE` | `/var/lib/cinder/mnt` | Local directory where the NFS share is mounted. |
 | `MOUNT_OPTIONS` | — | Optional mount options passed to the NFS mount command. |
 | `NFS_SPARSED_VOLUMES` | `sparse` | Controls how NFS volume files are allocated: `sparse` or `thick`. |
-| `NFS_USED_RATIO` | `0.95` | Maximum fraction of the reported NFS capacity that Cinder can allocate. |
-| `NFS_OVERSUB_RATIO` | `1.0` | Maximum over-subscription ratio for the NFS backend. |
+| `ratios.NFS_USED_RATIO` | `0.95` | Maximum fraction of the reported NFS capacity that Cinder can allocate. |
+| `ratios.NFS_OVERSUB_RATIO` | `1.0` | Maximum over-subscription ratio for the NFS backend. |
 | `ENABLE_SNAPSHOTS` | `yes` | Enable or disable Cinder volume snapshot support. |
 
 Multiple NFS backends can be configured using different backend identifiers.
@@ -987,8 +989,9 @@ cinder:
       NFS_SHARE: 192.168.1.20:/export/cinder-volumes-1
       MOUNT_POINT_BASE: /var/lib/cinder/mnt/nfs-1
       NFS_SPARSED_VOLUMES: sparse
-      NFS_USED_RATIO: 0.95
-      NFS_OVERSUB_RATIO: 1.0
+      ratios:
+        NFS_USED_RATIO: 0.95
+        NFS_OVERSUB_RATIO: 1.0
       ENABLE_SNAPSHOTS: yes
 
     nfs-2:
@@ -999,8 +1002,9 @@ cinder:
       NFS_SHARE: 192.168.1.21:/export/cinder-volumes-2
       MOUNT_POINT_BASE: /var/lib/cinder/mnt/nfs-2
       NFS_SPARSED_VOLUMES: sparse
-      NFS_USED_RATIO: 0.95
-      NFS_OVERSUB_RATIO: 1.0
+      ratios:
+        NFS_USED_RATIO: 0.95
+        NFS_OVERSUB_RATIO: 1.0
       ENABLE_SNAPSHOTS: yes
 ```
 
@@ -1024,13 +1028,17 @@ cinder:
       DRIVER: lvm
       BACKEND_NAME: lvm-1
       VOLUME_TYPE_NAME: iscsi
-      VOLUME_GROUP: cinder-volumes
+
+      storage:
+        VOLUME_GROUP: cinder-volumes
 
     lvm-2:
       DRIVER: lvm
       BACKEND_NAME: lvm-2
       VOLUME_TYPE_NAME: iscsi-2
-      VOLUME_GROUP: cinder-volumes-2
+
+      storage:
+        VOLUME_GROUP: cinder-volumes-2
 ```
 
 In this example:
@@ -1101,10 +1109,13 @@ cinder:
     DRIVER: "lvm"
     VOLUME_TYPE_NAME: "iscsi"
 
-    CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH: /dev/loop0
-    CINDER_VOLUME_LVM_IMAGE_FILE_PATH: /var/lib/cinder/cinder-volumes.img
-    CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB: 20
-    VOLUME_GROUP: cinder-volumes
+    storage:
+      loopback: 
+        CINDER_VOLUME_LVM_PHYSICAL_PV_LOOP_PATH: /dev/loop0
+        CINDER_VOLUME_LVM_IMAGE_FILE_PATH: /var/lib/cinder/cinder-volumes.img
+        CINDER_VOLUME_LVM_IMAGE_SIZE_IN_GB: 20
+      VOLUME_GROUP: cinder-volumes
+
     TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
     VOLUME_CLEAR: zero
     VOLUME_CLEAR_SIZE: 1
@@ -1122,8 +1133,9 @@ cinder:
     DRIVER: "lvm"
     VOLUME_TYPE_NAME: "iscsi"
 
-    PHYSICAL_VOLUME: /dev/sdb
-    VOLUME_GROUP: cinder-volumes
+    storage:
+      PHYSICAL_VOLUME: /dev/sdb
+      VOLUME_GROUP: cinder-volumes
 
     TARGET_IP_ADDRESS: ""  # defaults to network.HOST_IP
     VOLUME_CLEAR: zero
@@ -1146,8 +1158,10 @@ cinder:
     DRIVER: "lvm"
     VOLUME_TYPE_NAME: "iscsi"
 
-    PHYSICAL_VOLUME: /dev/sdb
-    VOLUME_GROUP: cinder-volumes
+    storage:
+      PHYSICAL_VOLUME: /dev/sdb
+      VOLUME_GROUP: cinder-volumes
+
     TARGET_IP_ADDRESS: ""
     VOLUME_CLEAR: zero
     VOLUME_CLEAR_SIZE: 1
@@ -1178,8 +1192,10 @@ cinder:
     DRIVER: "lvm"
     VOLUME_TYPE_NAME: "iscsi"
 
-    PHYSICAL_VOLUME: /dev/sdb
-    VOLUME_GROUP: cinder-volumes
+    storage:
+      PHYSICAL_VOLUME: /dev/sdb
+      VOLUME_GROUP: cinder-volumes
+      
     TARGET_IP_ADDRESS: ""
     VOLUME_CLEAR: zero
     VOLUME_CLEAR_SIZE: 1

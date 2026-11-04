@@ -48,7 +48,7 @@ It represents an evolution of the previous utility, which was entirely written i
 | CPU | 4 cores |
 | RAM | 8 GB |
 | Disk | 20 GB free space |
-| OS | Debian-based system (Debian 11+, Ubuntu 20.04+) |
+| OS | Debian-based system (Debian 11+, Ubuntu 22.04+) |
 | Python | 3.10+ |
  
 ### Recommended Requirements (Smooth Operation)
