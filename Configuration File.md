@@ -196,14 +196,14 @@ Common to both OVS and OVN.
 
 | Key | Default | Description |
 |---|---|---|
-| `TYPES` | `geneve` | List of enabled tenant network types. OVN supports `geneve`, `vxlan`, `vlan`; OVS supports `geneve`,`vxlan`, `vlan`. |
+| `TYPES` | `geneve` | List of enabled tenant network types. OVN supports `geneve`, `vxlan`, `vlan`, `flat`; OVS supports `geneve`,`vxlan`, `vlan`, `flat`. |
 | `VNI_RANGE` | `"1:65536"` | Range of VXLAN/Geneve Virtual Network Identifiers (VNI) available for tenant networks. Used when `TYPES` contains `geneve` or `vxlan`. |
 | `VLAN_RANGES` | `[]` | VLAN ranges available for tenant networks. Used when `TYPES` contains `vlan`. Leave empty otherwise. See [VLAN_RANGES entries](#vlan_ranges-entries). |
 | `networks` | see example | Tenant networks created automatically during deployment. See [networks entries](#networks-entries). |
 
 #### `VLAN_RANGES` entries
 
-Each entry maps a physical network name to a VLAN ID range and to the bridge that carries it:
+Each entry associates a physical network name with a range of VLAN IDs (or a flat tenant network) and the bridge that carries it:
 
 - OVS: `bridge_mappings = <physnet>:<bridge>`
 - OVN: `ovn-bridge-mappings = <physnet>:<bridge>`
@@ -222,7 +222,7 @@ Tenant networks are created automatically during deployment, after Neutron and t
 |---|---|---|
 | `name` | yes | Network name. |
 | `type` | yes | Network type. Must be one of the values enabled in `TYPES`. |
-| `physnet` | VLAN only | Physical network name; must match an entry in `VLAN_RANGES`. |
+| `physnet` | VLAN/Flat only | Physical network name; must match an entry in `VLAN_RANGES` or in `bridges` . |
 | `segmentation_id` | VLAN only | VLAN ID; must fall within the matching `VLAN_RANGES` range. |
 | `subnet_cidr` | yes | Subnet CIDR (e.g. `10.0.0.0/24`). |
 | `gateway` | yes | Subnet gateway IP. |
@@ -253,6 +253,10 @@ neutron:
 > [!NOTE]
 > For each entry in `networks`, the subnet is created with the name `<name>_subnet`, where `<name>` is the network `name`. For example, the `internal` network gets a subnet named `internal_subnet`.
 > This name can be used as the value of `neutron.provider_networks.subnet.tenant_subnet`.
+
+> [!NOTE]
+> Additional private tenant networks can be connected to the main external network router by setting `router: internal_router` in their respective `networks` entries. This allows instances on these networks to access external networks, including the Internet.
+
 
 ### `neutron.provider_networks` — Provider networks
 
