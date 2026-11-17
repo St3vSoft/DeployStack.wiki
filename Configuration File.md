@@ -223,6 +223,7 @@ Tenant networks are created automatically during deployment, after Neutron and t
 | `name` | yes | Network name. |
 | `type` | yes | Network type. Must be one of the values enabled in `TYPES`. |
 | `physnet` | VLAN/Flat only | Physical network name; must match an entry in `VLAN_RANGES` or in `bridges` . |
+| `bridge` | Flat Only | OVS bridge to attach this network to (e.g. `br-tenant2` |
 | `segmentation_id` | VLAN only | VLAN ID; must fall within the matching `VLAN_RANGES` range. |
 | `subnet_cidr` | yes | Subnet CIDR (e.g. `10.0.0.0/24`). |
 | `gateway` | yes | Subnet gateway IP. |
@@ -416,7 +417,7 @@ public_network:
 | `ssh` | 22 | TCP | enabled |
 | `icmp` | — | ICMP | enabled |
 | `http` | 80 | TCP | disabled |
-| `https` | 443 | TCP | disabled |
+| `https` | 443 | TCP | disabled | 
 
 Setting `enabled: true` on a service automatically creates the corresponding ingress rule in the security group. Services with `enabled: false` are ignored but can be enabled by modifying the configuration before deployment.
 
