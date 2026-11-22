@@ -180,6 +180,16 @@ deploystack launch [options]
 | `--network <network>` | `internal` | The main network that will be connected to the instance |
 | `--timeout <seconds>`                  | `100`              | Maximum time to wait for the instance to become active.  (Useful for large images)       |
 
+### Volume Options
+
+These options require the Cinder service to be installed and available.
+
+| Argument | Default | Description |
+|---|---|---|
+| `--boot-from-volume` | `False` | Boot the instance from a Cinder volume created from the specified image instead of using a local root disk. |
+| `--volume-size-in-gb <size>` | Flavor's root disk size | Size of the root volume in GB. Requires `--boot-from-volume`. |
+| `--keep-on-termination` | `False` | Keep the root volume when the instance is deleted. Requires `--boot-from-volume`. |
+
 ### Example
 
 ```bash
