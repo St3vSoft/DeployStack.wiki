@@ -361,7 +361,7 @@ Defines extra OVS bridges to create during deployment, beyond the default (`br-e
 | Key | Required | Description |
 |---|---|---|
 | `name` |  Yes | Name of the OVS bridge to create (e.g. `br-test`). |
-| `port` |  Yes | Physical network interface to attach to this bridge (e.g. `ens38`). |
+| `port` |  No | Physical network interface to attach to this bridge (e.g. `ens38`). |
 
 **Example:**
 
@@ -375,7 +375,7 @@ neutron:
 ```
 
 > [!WARNING]
-> * **Mandatory Exclusions:** Do NOT include internal bridges managed automatically by Neutron/OVN (`br-int`, `br-tun`, `br-tenant`), nor the public/external bridge (`br-ex` / `PUBLIC_BRIDGE`), which is handled separately.
+> * **Mandatory Exclusions:** Do NOT include internal bridges managed automatically by Neutron/OVN (`br-int`, `br-tun` / `TUNNEL_BRIDGE`, `br-tenant` / `TENANT_BRIDGE`), nor the public/external bridge (`br-ex` / `PUBLIC_BRIDGE`), which is handled separately.
 > * **What to Include:** Define only custom provider bridges here (e.g., `br-test`, `br-storage`).
 > * **Connectivity Risk:** Each listed bridge will have its underlying port's IP configuration migrated to the bridge itself. Ensure the specified interface is **not the management interface (`HOST_MGMT_INTERFACE`)**, or you risk losing network connectivity to the host.
 
@@ -511,7 +511,7 @@ Used only when `BACKEND` is set to `lvm`.
 | `BACKEND_NAME` | Identifier for this backend. |
 | `SHARE_DRIVER` | Manila share driver class (`manila.share.drivers.lvm.LVMShareDriver`). |
 | `SHARE_EXPORT_IP` | Private IP address used to export shares (e.g. NFS/CIFS mount address). |
-| `SHARE_TENANT_NETWORK_CIDR` | Tenant network CIDR reachable by the Manila LVM backend. |
+| `SHARE_TENANT_NETWORK_CIDRS` | Tenant network(s) CIDR reachable by the Manila LVM backend. |
 | `samba.SAMBA_SERVER_USER` | Username for the Samba server (_used for CIFS shares_). |
 | `samba.SAMBA_SERVER_USER_PASSWORD` | Password for the Samba server user. |
 | `storage.SHARE_VOLUME_GROUP` | Name of the LVM volume group used for Manila shares. |
